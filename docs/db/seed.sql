@@ -10,6 +10,8 @@ INSERT OR IGNORE INTO PERMISSION (code, description) VALUES
     ('order.create', 'Créer une commande et y ajouter des produits.'),
     ('customer.read', 'Rechercher et consulter les clients.'),
     ('customer.create', 'Enregistrer un nouveau client.'),
+    ('customer.update', 'Modifier les coordonnées d’un client.'),
+    ('customer.delete', 'Supprimer un client.'),
     ('order.read_own', 'Consulter les commandes enregistrées par soi-même.'),
     ('order.update_own', 'Modifier et suivre les commandes enregistrées par soi-même.'),
     ('order.status.update', 'Mettre à jour le statut de livraison d’une commande.'),
@@ -34,7 +36,7 @@ INSERT OR IGNORE INTO ROLE_PERMISSION (id_role, id_permission)
 SELECT r.id_role, p.id_permission
 FROM ROLE r CROSS JOIN PERMISSION p
 WHERE r.name = 'utilisateur'
-  AND p.code IN ('order.create', 'customer.read', 'customer.create',
+  AND p.code IN ('order.create', 'customer.read', 'customer.create', 'customer.update', 'customer.delete',
                  'order.read_own', 'order.update_own', 'order.status.update',
                  'order.payment.update', 'order.history.read_own', 'dashboard.read');
 
@@ -43,7 +45,7 @@ INSERT OR IGNORE INTO ROLE_PERMISSION (id_role, id_permission)
 SELECT r.id_role, p.id_permission
 FROM ROLE r CROSS JOIN PERMISSION p
 WHERE r.name = 'gestionnaire'
-  AND p.code IN ('order.create', 'customer.read', 'customer.create',
+  AND p.code IN ('order.create', 'customer.read', 'customer.create', 'customer.update', 'customer.delete',
                  'order.read_own', 'order.update_own', 'order.status.update',
                  'order.payment.update', 'order.history.read_own', 'dashboard.read',
                  'catalog.read', 'catalog.manage', 'order.read_all',
@@ -73,3 +75,32 @@ INSERT OR IGNORE INTO USERS (full_name, email, password_hash, id_role)
 SELECT 'Administrateur de démonstration', 'admin@example.com',
        '$2y$12$PvN3PFohnoSwABq1XMUQne/Zqu4yMamtSoRV.W7adY4GDbzFR.QPe', id_role
 FROM ROLE WHERE name = 'administrateur';
+
+-- Clients de démonstration (les téléphones évitent les doublons à la relance).
+INSERT INTO CUSTOMER (full_name, phone, address)
+SELECT 'Client de démonstration', '0600000000', '1 rue de la Pizzeria'
+WHERE NOT EXISTS (SELECT 1 FROM CUSTOMER WHERE phone = '0600000000');
+
+INSERT INTO CUSTOMER (full_name, phone, address)
+SELECT 'Rakoto Andry', '0340000001', 'Analamahitsy, Antananarivo'
+WHERE NOT EXISTS (SELECT 1 FROM CUSTOMER WHERE phone = '0340000001');
+
+INSERT INTO CUSTOMER (full_name, phone, address)
+SELECT 'Rabe Mialy', '0340000002', 'Ankadifotsy, Antananarivo'
+WHERE NOT EXISTS (SELECT 1 FROM CUSTOMER WHERE phone = '0340000002');
+
+INSERT INTO CUSTOMER (full_name, phone, address)
+SELECT 'Randria Hery', '0340000003', 'Isoraka, Antananarivo'
+WHERE NOT EXISTS (SELECT 1 FROM CUSTOMER WHERE phone = '0340000003');
+
+INSERT INTO CUSTOMER (full_name, phone, address)
+SELECT 'Rasoa Lalao', '0340000004', 'Ambohijatovo, Antananarivo'
+WHERE NOT EXISTS (SELECT 1 FROM CUSTOMER WHERE phone = '0340000004');
+
+INSERT INTO CUSTOMER (full_name, phone, address)
+SELECT 'Rakotoarisoa Faly', '0340000005', 'Anosy, Antananarivo'
+WHERE NOT EXISTS (SELECT 1 FROM CUSTOMER WHERE phone = '0340000005');
+
+INSERT INTO CUSTOMER (full_name, phone, address)
+SELECT 'Ramanantsoa Tiana', '0340000006', 'Ankorondrano, Antananarivo'
+WHERE NOT EXISTS (SELECT 1 FROM CUSTOMER WHERE phone = '0340000006');
