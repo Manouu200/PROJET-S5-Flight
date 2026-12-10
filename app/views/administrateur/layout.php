@@ -6,6 +6,7 @@ declare(strict_types=1);
 /** @var string $role_label */
 /** @var string $user_name */
 /** @var string $csp_nonce */
+/** @var string $active_page */
 $role_label = $role_label ?? 'Administrateur';
 $user_name = $user_name ?? $role_label;
 $csp_nonce = $csp_nonce ?? '';
@@ -25,7 +26,9 @@ $csp_nonce = $csp_nonce ?? '';
     <aside class="sidebar">
         <div class="brand">Pizzeta</div>
         <nav>
-            <a href="<?= htmlspecialchars($base_url, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>administrateur" data-nav="dashboard" class="active">Tableau de bord</a>
+            <a href="<?= htmlspecialchars($base_url, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>administrateur" data-nav="dashboard" class="<?= ($active_page ?? 'dashboard') === 'dashboard' ? 'active' : '' ?>">Tableau de bord</a>
+            <a href="<?= htmlspecialchars($base_url, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>administrateur/comptes" data-nav="accounts" class="<?= ($active_page ?? '') === 'accounts' ? 'active' : '' ?>">Comptes et rôles</a>
+            <a href="<?= htmlspecialchars($base_url, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>administrateur/journal" data-nav="audit" class="<?= ($active_page ?? '') === 'audit' ? 'active' : '' ?>">Journal des activités</a>
         </nav>
         <div class="sidebar-footer">
             <div class="user-name"><?= htmlspecialchars((string) $user_name, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></div>

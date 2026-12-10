@@ -72,6 +72,22 @@ class PermissionMiddlewareTest extends TestCase
         (new PermissionMiddleware($app, $this->createSessionMock(3), $auth))->before([]);
     }
 
+    public function testRoleWorkspaceActionsRequireTheirSpecificPermissions(): void
+    {
+        $middleware = new PermissionMiddleware(
+            $this->createAppMock('GET', '/', null),
+            $this->createSessionMock(null),
+            new AuthorizationService($this->createDatabase())
+        );
+
+        self::assertSame('order.create', $middleware->requiredPermissionFor('POST', '/employe/commandes'));
+        self::assertSame('order.status.update', $middleware->requiredPermissionFor('POST', '/employe/commandes/42/avancer'));
+        self::assertSame('order.payment.update', $middleware->requiredPermissionFor('POST', '/employe/commandes/42/encaisser'));
+        self::assertSame('catalog.manage', $middleware->requiredPermissionFor('POST', '/gestionaire/menu/produit/12'));
+        self::assertSame('expense.manage', $middleware->requiredPermissionFor('POST', '/gestionaire/finances/depenses'));
+        self::assertSame('user.manage', $middleware->requiredPermissionFor('POST', '/administrateur/comptes/5'));
+    }
+
     public function testAdministrateurWithoutCustomerReadIsDeniedOnClientsRoute(): void
     {
         $db = $this->createDatabase();
