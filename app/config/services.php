@@ -8,6 +8,7 @@
  * @var \App\Utils\Config $config
  */
 
+use App\Service\AuthorizationService;
 use App\Utils\Config;
 use App\Utils\DatabaseFactory;
 use Dice\Dice;
@@ -39,6 +40,7 @@ $container = $container->addRule('*', [
 ]);
 $container = $container->addRule(SimplePdo::class, ['shared' => true]);
 $container = $container->addRule(Session::class, ['shared' => true]);
+$container = $container->addRule(AuthorizationService::class, ['shared' => true]);
 
 $app->registerContainerHandler(function ($class, $params) use ($container) {
     return $container->create($class, $params);

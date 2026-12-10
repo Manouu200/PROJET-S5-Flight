@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Service\AuthorizationService;
 use App\Service\CustomerService;
 use flight\Engine;
 use flight\net\Request;
@@ -20,16 +21,29 @@ class CustomerController
     /** @var Session */
     private $session;
 
-    public function __construct(Engine $app, CustomerService $customers, Session $session)
-    {
+    /** @var AuthorizationService */
+    private $auth;
+
+    public function __construct(
+        Engine $app,
+        CustomerService $customers,
+        Session $session,
+        AuthorizationService $auth
+    ) {
         $this->app = $app;
         $this->customers = $customers;
         $this->session = $session;
+        $this->auth = $auth;
     }
 
     public function dashboard(): void
     {
         $this->renderPage('welcome', [], 'Tableau de bord');
+    }
+
+    public function redirectGestionnaire(): void
+    {
+        $this->app->redirect('/gestionaire');
     }
 
     public function clients(): void
@@ -234,9 +248,21 @@ class CustomerController
     private function renderPage(string $view, array $data, string $title): void
     {
         $section = $this->section();
+        $roleLabel = $this->roleLabel($section);
+        $rawUserName = $this->session->get('user_name');
+        $userName = is_string($rawUserName) && $rawUserName !== '' ? $rawUserName : $roleLabel;
+        $rawRole = $this->app->get('auth.role');
+        if (!is_string($rawRole) || $rawRole === '') {
+            $rawRole = $this->session->get('user_role');
+        }
+        $permissions = is_string($rawRole) && $rawRole !== '' ? $this->auth->rolePermissions($rawRole) : [];
+        $cspNonce = (string) ($this->app->get('csp_nonce') ?? '');
+
         $data['base_url'] = (string) ($this->app->get('flight.base_url') ?? '/');
         $data['section'] = $section;
-        $data['role_label'] = $section === 'gestionaire' ? 'Gestionnaire' : 'Employé';
+        $data['role_label'] = $roleLabel;
+        $data['user_name'] = $userName;
+        $data['permissions'] = $permissions;
         $data['title'] = $title;
         if (Request::getHeader('X-Requested-With') === 'XMLHttpRequest') {
             ob_start();
@@ -252,11 +278,24 @@ class CustomerController
         $this->app->render($section . '/layout', [
             'base_url' => $data['base_url'],
             'section' => $section,
-            'role_label' => $data['role_label'],
+            'role_label' => $roleLabel,
+            'user_name' => $userName,
+            'csp_nonce' => $cspNonce,
             'content' => $content,
             'title' => $title,
             'active_page' => $view === 'welcome' ? 'dashboard' : 'clients',
         ]);
+    }
+
+    private function roleLabel(string $section): string
+    {
+        if ($section === 'administrateur') {
+            return 'Administrateur';
+        }
+        if ($section === 'gestionaire') {
+            return 'Gestionnaire';
+        }
+        return 'Employé';
     }
 
     private function section(): string

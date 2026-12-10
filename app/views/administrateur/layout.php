@@ -3,6 +3,12 @@ declare(strict_types=1);
 /** @var string $base_url */
 /** @var string $content */
 /** @var string $title */
+/** @var string $role_label */
+/** @var string $user_name */
+/** @var string $csp_nonce */
+$role_label = $role_label ?? 'Administrateur';
+$user_name = $user_name ?? $role_label;
+$csp_nonce = $csp_nonce ?? '';
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -22,16 +28,16 @@ declare(strict_types=1);
             <a href="<?= htmlspecialchars($base_url, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>administrateur" data-nav="dashboard" class="active">Tableau de bord</a>
         </nav>
         <div class="sidebar-footer">
-            <div class="user-name">Aina R.</div>
-            <div class="user-role">Administrateur</div>
+            <div class="user-name"><?= htmlspecialchars((string) $user_name, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></div>
+            <div class="user-role"><?= htmlspecialchars((string) $role_label, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></div>
             <div class="user-links">
-                <a href="#" class="logout">Déconnexion</a> · <a href="<?= htmlspecialchars($base_url, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">Site public</a>
+                <a href="<?= htmlspecialchars($base_url, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>logout" class="logout">Déconnexion</a> · <a href="<?= htmlspecialchars($base_url, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">Site public</a>
             </div>
         </div>
     </aside>
     <main class="main" id="main">
         <?= $content ?>
     </main>
-    <script src="<?= htmlspecialchars($base_url, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>js/app.js"></script>
+    <script<?php if ($csp_nonce !== ''): ?> nonce="<?= htmlspecialchars((string) $csp_nonce, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>"<?php endif; ?> src="<?= htmlspecialchars($base_url, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>js/app.js"></script>
 </body>
 </html>
