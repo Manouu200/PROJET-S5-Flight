@@ -1,7 +1,0 @@
-PIZZETA - maquette fonctionnelle (HTML/CSS/JS)
-Demarrer un serveur local dans ce dossier : python3 -m http.server 8000
-Ouvrir http://localhost:8000 (site public). Lien equipe : login.html (pied de page).
-Ne pas ouvrir les pages directement en file:// : les pages doivent partager la meme origine pour partager localStorage.
-Comptes demo (mot de passe : pizzeta) : employe, gestion, admin.
-Constantes a modifier : js/data.js (CFG, pizzas, images). Donnees stockees dans localStorage.
-Les permissions reelles devront etre verifiees cote serveur PHP.
