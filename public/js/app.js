@@ -13,6 +13,8 @@
   }
 
   function loadPage(url, addHistory) {
+    main.setAttribute("aria-busy", "true");
+    main.classList.add("is-loading");
     fetch(url.pathname + url.search, {
       headers: { "X-Requested-With": "XMLHttpRequest" }
     }).then(function (response) {
@@ -20,6 +22,8 @@
       return response.text();
     }).then(function (html) {
       main.innerHTML = html;
+      main.classList.remove("is-loading");
+      main.setAttribute("aria-busy", "false");
       setActive(url);
       if (addHistory) history.pushState({}, "", url.pathname + url.search);
       window.scrollTo(0, 0);
@@ -27,6 +31,18 @@
       window.location.href = url.href;
     });
   }
+
+  document.addEventListener("submit", function (event) {
+    var form = event.target;
+    if (!form || !form.matches("form")) return;
+    var button = form.querySelector('button[type="submit"]');
+    if (button) {
+      button.disabled = true;
+      button.setAttribute("aria-busy", "true");
+      button.dataset.originalText = button.textContent;
+      button.textContent = "Enregistrement…";
+    }
+  });
 
   document.addEventListener("click", function (event) {
     var target = event.target;

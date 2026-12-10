@@ -9,7 +9,7 @@ use PHPUnit\Framework\TestCase;
 
 class NativeViewTest extends TestCase
 {
-    public function testEngineRendersDatabaseStatusPage(): void
+    public function testEngineRendersPizzetaHomePage(): void
     {
         $app = new Engine();
         $app->set('flight.views.path', dirname(__DIR__, 2) . '/app/views');
@@ -18,8 +18,9 @@ class NativeViewTest extends TestCase
         $app->render('status', ['connected' => true]);
         $html = (string) ob_get_clean();
 
-        $this->assertStringContainsString('<title>État de la base de données</title>', $html);
-        $this->assertStringContainsString('<h1>Connexion réussie</h1>', $html);
-        $this->assertStringNotContainsString('Connexion échouée', $html);
+        $this->assertStringContainsString('<title>Pizzeta — pizzas faites main</title>', $html);
+        $this->assertStringContainsString('<h1>Pétrie à la main,<em>cuite au feu de bois.</em></h1>', $html);
+        $this->assertStringContainsString('Le menu du jour', $html);
+        $this->assertStringContainsString('Margherita', $html);
     }
 }

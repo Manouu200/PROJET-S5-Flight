@@ -115,7 +115,14 @@ class CustomerController
         }
 
         $customer = $this->customers->create($values['full_name'], $values['phone'], $values['address']);
+        $this->setFlash('Client créé avec succès.');
         $this->app->redirect('/' . $this->section() . '/clients/' . (int) $customer->id_customer);
+    }
+
+    private function setFlash(string $message, string $type = 'success'): void
+    {
+        $this->session->set('customer_flash_message', $message);
+        $this->session->set('customer_flash_type', $type);
     }
 
     private function csrfToken(): string
@@ -203,6 +210,7 @@ class CustomerController
             $this->app->halt(404, 'Client introuvable.');
             return;
         }
+        $this->setFlash('Client modifié avec succès.');
         $this->app->redirect('/' . $this->section() . '/clients/' . (int) $id);
     }
 
@@ -221,6 +229,7 @@ class CustomerController
             $this->app->halt(404, 'Client introuvable.');
             return;
         }
+        $this->setFlash('Client supprimé avec succès.');
         $this->app->redirect('/' . $this->section() . '/clients');
     }
 
@@ -264,10 +273,19 @@ class CustomerController
         $data['user_name'] = $userName;
         $data['permissions'] = $permissions;
         $data['title'] = $title;
+        $flashMessage = $this->session->get('customer_flash_message');
+        $flashType = $this->session->get('customer_flash_type');
+        $data['flash_message'] = is_string($flashMessage) ? $flashMessage : '';
+        $data['flash_type'] = is_string($flashType) ? $flashType : 'success';
+        $this->session->set('customer_flash_message', null);
+        $this->session->set('customer_flash_type', null);
         if (Request::getHeader('X-Requested-With') === 'XMLHttpRequest') {
             ob_start();
             $this->app->render($section . '/page/' . $view, $data);
             $html = (string) ob_get_clean();
+            if ($data['flash_message'] !== '') {
+                $html = '<p class="notice notice-' . htmlspecialchars((string) $data['flash_type'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '" role="status">' . htmlspecialchars((string) $data['flash_message'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</p>' . $html;
+            }
             $this->app->halt(200, $html);
             return;
         }
@@ -275,6 +293,9 @@ class CustomerController
         ob_start();
         $this->app->render($section . '/page/' . $view, $data);
         $content = (string) ob_get_clean();
+        if ($data['flash_message'] !== '') {
+            $content = '<p class="notice notice-' . htmlspecialchars((string) $data['flash_type'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '" role="status">' . htmlspecialchars((string) $data['flash_message'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</p>' . $content;
+        }
         $this->app->render($section . '/layout', [
             'base_url' => $data['base_url'],
             'section' => $section,

@@ -224,3 +224,8 @@ a { color: inherit; }
 .delete-confirm-overlay { display: none; }
 
 .empty { text-align: center; padding: 24px; color: #6b7a75; }
+.notice { padding: 14px 18px; margin: 0 0 18px; border-radius: 14px; font-weight: 700; }
+.notice-success { color: #24594f; background: #e4f3ec; border: 1px solid #9acdb7; }
+.notice-error { color: #8f1024; background: #fff0f0; border: 1px solid #e7a5ae; }
+.main.is-loading { opacity: .58; pointer-events: none; }
+button[aria-busy="true"] { opacity: .7; cursor: wait; }

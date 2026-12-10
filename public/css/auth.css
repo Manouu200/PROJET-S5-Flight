@@ -1,0 +1,289 @@
+:root {
+  --ciel: #7BBFC1;
+  --pin: #2D7369;
+  --miel: #F1A941;
+  --co: #F97C61;
+  --rouge: #B11125;
+  --cr: #FDF7F1;
+  --ink: #1F2E2B;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font: 16px/1.6 'DM Sans', system-ui, sans-serif;
+  background: var(--cr);
+  color: var(--ink);
+}
+
+h1, h2, h3, .logo {
+  font-family: 'Fraunces', Georgia, serif;
+  line-height: 1.05;
+  font-weight: 800;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--miel);
+  outline-offset: 3px;
+}
+
+.btn {
+  display: inline-block;
+  border: 0;
+  border-radius: 99px;
+  padding: .75em 1.5em;
+  font: 700 1rem 'DM Sans', sans-serif;
+  background: var(--rouge);
+  color: #fff;
+  cursor: pointer;
+  text-decoration: none;
+  text-align: center;
+  transition: transform .15s;
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+}
+
+.btn.alt {
+  background: var(--pin);
+}
+
+.btn.sm {
+  padding: .35em 1em;
+  font-size: .85rem;
+}
+
+/* Split layout */
+.login {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.login aside {
+  background: radial-gradient(circle at 68% 36%, #4c9a95 0, var(--pin) 58%);
+  color: var(--cr);
+  padding: 3rem 3rem 3.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  position: relative;
+  overflow: hidden;
+}
+
+.login aside > *:not(svg):not(.tent) {
+  position: relative;
+  z-index: 2;
+}
+
+.login aside h1 {
+  font-size: clamp(2.6rem, 4.4vw, 3.8rem);
+  letter-spacing: -0.02em;
+}
+
+.login aside .tag {
+  font: italic 600 1.25rem 'Fraunces', serif;
+  color: var(--miel);
+  margin: 0.8rem 0 1.4rem;
+}
+
+.login aside a {
+  font-weight: 700;
+  text-decoration: none;
+  border-bottom: 2px solid var(--miel);
+}
+
+.login main {
+  display: grid;
+  place-content: center;
+  padding: 2rem;
+}
+
+form.f,
+.f {
+  display: grid;
+  gap: 1rem;
+  width: min(380px, 100%);
+}
+
+.form-title {
+  font-size: 2.4rem;
+  color: var(--pin);
+}
+
+.form-note {
+  font-size: 0.95rem;
+}
+
+.form-login-link {
+  font-size: 0.9rem;
+}
+
+.form-login-link a {
+  color: var(--pin);
+  font-weight: 700;
+}
+
+.demo-title {
+  font-size: 0.9rem;
+}
+
+.demo {
+  display: flex;
+  gap: .5rem;
+  flex-wrap: wrap;
+  margin-top: 1.5rem;
+}
+
+label {
+  font-weight: 700;
+  font-size: .9rem;
+  display: grid;
+  gap: .3rem;
+}
+
+input {
+  font: inherit;
+  padding: .65em .9em;
+  border: 2px solid var(--ciel);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ink);
+}
+
+.err {
+  color: var(--rouge);
+  font-weight: 700;
+  min-height: 1.5em;
+}
+
+.err p + p {
+  margin-top: 0.25rem;
+}
+
+/* Festooned awning */
+.tent {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 38px;
+  z-index: 3;
+  background: repeating-linear-gradient(90deg, var(--cr) 0 44px, var(--co) 44px 88px);
+}
+
+.tent::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 22px;
+  background: inherit;
+  -webkit-mask: radial-gradient(circle at 50% 0, #000 21px, #0000 22px) 0 0/44px 22px repeat-x;
+  mask: radial-gradient(circle at 50% 0, #000 21px, #0000 22px) 0 0/44px 22px repeat-x;
+}
+
+/* Pizza illustration */
+.art {
+  position: absolute;
+  z-index: 1;
+  width: min(118%, 640px);
+  right: -16%;
+  top: 7%;
+}
+
+.art .steam {
+  fill: none;
+  stroke: var(--cr);
+  stroke-width: 5;
+  stroke-linecap: round;
+  opacity: 0.5;
+  animation: rise 4s ease-in-out infinite;
+}
+
+.art .steam:nth-of-type(2) {
+  animation-delay: 1.3s;
+}
+
+.art .steam:nth-of-type(3) {
+  animation-delay: 2.6s;
+}
+
+@keyframes rise {
+  0%, 100% {
+    opacity: 0.15;
+    transform: translateY(8px);
+  }
+  50% {
+    opacity: 0.6;
+    transform: translateY(-6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .art .steam {
+    animation: none;
+  }
+}
+
+/* Password field + eye toggle */
+.password-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.password-field input {
+  width: 100%;
+  padding-right: 3rem;
+}
+
+.password-toggle {
+  position: absolute;
+  right: 0.35rem;
+  display: grid;
+  width: 2.4rem;
+  height: 2.4rem;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  color: var(--pin);
+  cursor: pointer;
+}
+
+.password-toggle svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.password-toggle [hidden] {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .login {
+    grid-template-columns: 1fr;
+  }
+  .login aside {
+    min-height: 44vh;
+    padding-bottom: 2rem;
+  }
+  .art {
+    width: 330px;
+    right: -70px;
+    top: 3.5rem;
+  }
+}
