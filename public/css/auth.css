@@ -136,17 +136,6 @@ form.f,
   font-weight: 700;
 }
 
-.demo-title {
-  font-size: 0.9rem;
-}
-
-.demo {
-  display: flex;
-  gap: .5rem;
-  flex-wrap: wrap;
-  margin-top: 1.5rem;
-}
-
 label {
   font-weight: 700;
   font-size: .9rem;

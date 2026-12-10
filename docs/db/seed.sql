@@ -104,3 +104,144 @@ WHERE NOT EXISTS (SELECT 1 FROM CUSTOMER WHERE phone = '0340000005');
 INSERT INTO CUSTOMER (full_name, phone, address)
 SELECT 'Ramanantsoa Tiana', '0340000006', 'Ankorondrano, Antananarivo'
 WHERE NOT EXISTS (SELECT 1 FROM CUSTOMER WHERE phone = '0340000006');
+
+-- Catalogue and order workflow used by the role dashboards.
+INSERT OR IGNORE INTO CATEGORY (name, description) VALUES
+    ('Classiques', 'Les recettes traditionnelles'),
+    ('Gourmandes', 'Les pizzas généreuses'),
+    ('Végétariennes', 'Les recettes sans viande');
+
+INSERT OR IGNORE INTO PRODUCT (name, description, price, is_available, id_category)
+SELECT 'Margherita', 'Tomate, mozzarella et basilic', 18000, 1, id_category FROM CATEGORY WHERE name = 'Classiques'
+AND NOT EXISTS (SELECT 1 FROM PRODUCT WHERE name = 'Margherita');
+INSERT OR IGNORE INTO PRODUCT (name, description, price, is_available, id_category)
+SELECT 'Regina', 'Tomate, mozzarella, jambon et champignons', 22000, 1, id_category FROM CATEGORY WHERE name = 'Classiques'
+AND NOT EXISTS (SELECT 1 FROM PRODUCT WHERE name = 'Regina');
+INSERT OR IGNORE INTO PRODUCT (name, description, price, is_available, id_category)
+SELECT 'Diavola', 'Tomate, mozzarella et salami piquant', 26000, 1, id_category FROM CATEGORY WHERE name = 'Gourmandes'
+AND NOT EXISTS (SELECT 1 FROM PRODUCT WHERE name = 'Diavola');
+INSERT OR IGNORE INTO PRODUCT (name, description, price, is_available, id_category)
+SELECT 'Quattro Formaggi', 'Mozzarella, gorgonzola, chèvre et parmesan', 28000, 1, id_category FROM CATEGORY WHERE name = 'Gourmandes'
+AND NOT EXISTS (SELECT 1 FROM PRODUCT WHERE name = 'Quattro Formaggi');
+INSERT OR IGNORE INTO PRODUCT (name, description, price, is_available, id_category)
+SELECT 'Ortolana', 'Légumes grillés et mozzarella', 24000, 1, id_category FROM CATEGORY WHERE name = 'Végétariennes'
+AND NOT EXISTS (SELECT 1 FROM PRODUCT WHERE name = 'Ortolana');
+INSERT OR IGNORE INTO PRODUCT (name, description, price, is_available, id_category)
+SELECT 'Funghi', 'Champignons, crème et mozzarella', 23000, 1, id_category FROM CATEGORY WHERE name = 'Végétariennes'
+AND NOT EXISTS (SELECT 1 FROM PRODUCT WHERE name = 'Funghi');
+
+INSERT OR IGNORE INTO ORDER_STATUS (label, sort_order) VALUES
+    ('Reçue', 1), ('En préparation', 2), ('En livraison', 3), ('Livrée', 4);
+
+INSERT OR IGNORE INTO EXPENSE_CATEGORY (name) VALUES
+    ('Ingrédients'), ('Livraison'), ('Salaires');
+
+-- Sample orders spanning the last week. They are inserted once per demo phone/date.
+INSERT INTO ORDERS (ordered_at, delivery_address, phone, total_amount, payment_status, id_customer, id_user, id_status)
+SELECT datetime('now', '-6 days'), c.address, c.phone, 18000, 'paid', c.id_customer, u.id_user, s.id_status
+FROM CUSTOMER c, USERS u, ORDER_STATUS s
+WHERE c.phone = '0340000001' AND u.email = 'employe@example.com' AND s.label = 'Livrée'
+  AND NOT EXISTS (SELECT 1 FROM ORDERS o WHERE o.phone = c.phone AND date(o.ordered_at) = date('now', '-6 days'));
+INSERT INTO ORDERS (ordered_at, delivery_address, phone, total_amount, payment_status, id_customer, id_user, id_status)
+SELECT datetime('now', '-5 days'), c.address, c.phone, 40000, 'paid', c.id_customer, u.id_user, s.id_status
+FROM CUSTOMER c, USERS u, ORDER_STATUS s
+WHERE c.phone = '0340000002' AND u.email = 'employe@example.com' AND s.label = 'Livrée'
+  AND NOT EXISTS (SELECT 1 FROM ORDERS o WHERE o.phone = c.phone AND date(o.ordered_at) = date('now', '-5 days'));
+INSERT INTO ORDERS (ordered_at, delivery_address, phone, total_amount, payment_status, id_customer, id_user, id_status)
+SELECT datetime('now', '-4 days'), c.address, c.phone, 56000, 'paid', c.id_customer, u.id_user, s.id_status
+FROM CUSTOMER c, USERS u, ORDER_STATUS s
+WHERE c.phone = '0340000003' AND u.email = 'employe@example.com' AND s.label = 'Livrée'
+  AND NOT EXISTS (SELECT 1 FROM ORDERS o WHERE o.phone = c.phone AND date(o.ordered_at) = date('now', '-4 days'));
+INSERT INTO ORDERS (ordered_at, delivery_address, phone, total_amount, payment_status, id_customer, id_user, id_status)
+SELECT datetime('now', '-3 days'), c.address, c.phone, 44000, 'paid', c.id_customer, u.id_user, s.id_status
+FROM CUSTOMER c, USERS u, ORDER_STATUS s
+WHERE c.phone = '0340000004' AND u.email = 'employe@example.com' AND s.label = 'Livrée'
+  AND NOT EXISTS (SELECT 1 FROM ORDERS o WHERE o.phone = c.phone AND date(o.ordered_at) = date('now', '-3 days'));
+INSERT INTO ORDERS (ordered_at, delivery_address, phone, total_amount, payment_status, id_customer, id_user, id_status)
+SELECT datetime('now', '-2 days'), c.address, c.phone, 72000, 'paid', c.id_customer, u.id_user, s.id_status
+FROM CUSTOMER c, USERS u, ORDER_STATUS s
+WHERE c.phone = '0340000005' AND u.email = 'employe@example.com' AND s.label = 'Livrée'
+  AND NOT EXISTS (SELECT 1 FROM ORDERS o WHERE o.phone = c.phone AND date(o.ordered_at) = date('now', '-2 days'));
+INSERT INTO ORDERS (ordered_at, delivery_address, phone, total_amount, payment_status, id_customer, id_user, id_status)
+SELECT datetime('now', '-1 day'), c.address, c.phone, 26000, 'pending', c.id_customer, u.id_user, s.id_status
+FROM CUSTOMER c, USERS u, ORDER_STATUS s
+WHERE c.phone = '0340000006' AND u.email = 'employe@example.com' AND s.label = 'En préparation'
+  AND NOT EXISTS (SELECT 1 FROM ORDERS o WHERE o.phone = c.phone AND date(o.ordered_at) = date('now', '-1 day'));
+INSERT INTO ORDERS (ordered_at, delivery_address, phone, total_amount, payment_status, id_customer, id_user, id_status)
+SELECT datetime('now'), c.address, c.phone, 76000, 'pending', c.id_customer, u.id_user, s.id_status
+FROM CUSTOMER c, USERS u, ORDER_STATUS s
+WHERE c.phone = '0340000001' AND u.email = 'employe@example.com' AND s.label = 'En livraison'
+  AND NOT EXISTS (SELECT 1 FROM ORDERS o WHERE o.phone = c.phone AND date(o.ordered_at) = date('now'));
+
+-- Attach line items to the sample orders.
+INSERT OR IGNORE INTO ORDER_LINE (id_order, id_product, quantity, unit_price)
+SELECT o.id_order, p.id_product, 1, p.price FROM ORDERS o JOIN PRODUCT p ON p.name = 'Margherita'
+WHERE o.phone = '0340000001' AND date(o.ordered_at) = date('now', '-6 days');
+INSERT OR IGNORE INTO ORDER_LINE (id_order, id_product, quantity, unit_price)
+SELECT o.id_order, p.id_product, 1, p.price FROM ORDERS o JOIN PRODUCT p ON p.name = 'Margherita'
+WHERE o.phone = '0340000002' AND date(o.ordered_at) = date('now', '-5 days');
+INSERT OR IGNORE INTO ORDER_LINE (id_order, id_product, quantity, unit_price)
+SELECT o.id_order, p.id_product, 1, p.price FROM ORDERS o JOIN PRODUCT p ON p.name = 'Regina'
+WHERE o.phone = '0340000002' AND date(o.ordered_at) = date('now', '-5 days');
+INSERT OR IGNORE INTO ORDER_LINE (id_order, id_product, quantity, unit_price)
+SELECT o.id_order, p.id_product, 2, p.price FROM ORDERS o JOIN PRODUCT p ON p.name = 'Quattro Formaggi'
+WHERE o.phone = '0340000003' AND date(o.ordered_at) = date('now', '-4 days');
+INSERT OR IGNORE INTO ORDER_LINE (id_order, id_product, quantity, unit_price)
+SELECT o.id_order, p.id_product, 2, p.price FROM ORDERS o JOIN PRODUCT p ON p.name = 'Regina'
+WHERE o.phone = '0340000004' AND date(o.ordered_at) = date('now', '-3 days');
+INSERT OR IGNORE INTO ORDER_LINE (id_order, id_product, quantity, unit_price)
+SELECT o.id_order, p.id_product, 2, p.price FROM ORDERS o JOIN PRODUCT p ON p.name = 'Regina'
+WHERE o.phone = '0340000005' AND date(o.ordered_at) = date('now', '-2 days');
+INSERT OR IGNORE INTO ORDER_LINE (id_order, id_product, quantity, unit_price)
+SELECT o.id_order, p.id_product, 1, p.price FROM ORDERS o JOIN PRODUCT p ON p.name = 'Quattro Formaggi'
+WHERE o.phone = '0340000005' AND date(o.ordered_at) = date('now', '-2 days');
+INSERT OR IGNORE INTO ORDER_LINE (id_order, id_product, quantity, unit_price)
+SELECT o.id_order, p.id_product, 1, p.price FROM ORDERS o JOIN PRODUCT p ON p.name = 'Diavola'
+WHERE o.phone = '0340000006' AND date(o.ordered_at) = date('now', '-1 day');
+INSERT OR IGNORE INTO ORDER_LINE (id_order, id_product, quantity, unit_price)
+SELECT o.id_order, p.id_product, 2, p.price FROM ORDERS o JOIN PRODUCT p ON p.name = 'Ortolana'
+WHERE o.phone = '0340000001' AND date(o.ordered_at) = date('now');
+INSERT OR IGNORE INTO ORDER_LINE (id_order, id_product, quantity, unit_price)
+SELECT o.id_order, p.id_product, 1, p.price FROM ORDERS o JOIN PRODUCT p ON p.name = 'Quattro Formaggi'
+WHERE o.phone = '0340000001' AND date(o.ordered_at) = date('now');
+
+INSERT INTO PAYMENT (amount, method, id_order)
+SELECT o.total_amount, 'Espèces', o.id_order FROM ORDERS o
+WHERE o.payment_status = 'paid' AND NOT EXISTS (SELECT 1 FROM PAYMENT p WHERE p.id_order = o.id_order);
+
+INSERT INTO EXPENSE (label, amount, expense_date, id_expense_category)
+SELECT 'Farine et tomates', 180000, date('now', '-2 days'), ec.id_expense_category
+FROM EXPENSE_CATEGORY ec WHERE ec.name = 'Ingrédients'
+AND NOT EXISTS (SELECT 1 FROM EXPENSE e WHERE e.label = 'Farine et tomates' AND e.expense_date = date('now', '-2 days'));
+INSERT INTO EXPENSE (label, amount, expense_date, id_expense_category)
+SELECT 'Carburant livraison', 60000, date('now', '-1 day'), ec.id_expense_category
+FROM EXPENSE_CATEGORY ec WHERE ec.name = 'Livraison'
+AND NOT EXISTS (SELECT 1 FROM EXPENSE e WHERE e.label = 'Carburant livraison' AND e.expense_date = date('now', '-1 day'));
+INSERT INTO EXPENSE (label, amount, expense_date, id_expense_category)
+SELECT 'Salaires (acompte)', 250000, date('now'), ec.id_expense_category
+FROM EXPENSE_CATEGORY ec WHERE ec.name = 'Salaires'
+AND NOT EXISTS (SELECT 1 FROM EXPENSE e WHERE e.label = 'Salaires (acompte)' AND e.expense_date = date('now'));
+
+INSERT INTO ORDER_STATUS_HISTORY (comment, id_order, id_status, id_user)
+SELECT 'Commande de démonstration', o.id_order, o.id_status, o.id_user FROM ORDERS o
+WHERE o.phone IN ('0340000001', '0340000002', '0340000003', '0340000004', '0340000005', '0340000006')
+AND NOT EXISTS (SELECT 1 FROM ORDER_STATUS_HISTORY h WHERE h.id_order = o.id_order);
+
+INSERT INTO AUDIT_LOG (action, entity_name, entity_id, details, id_user)
+SELECT 'creation', 'ORDERS', CAST(o.id_order AS TEXT), 'Commande de démonstration créée', o.id_user
+FROM ORDERS o WHERE o.phone IN ('0340000001', '0340000002', '0340000003', '0340000004', '0340000005', '0340000006')
+AND NOT EXISTS (SELECT 1 FROM AUDIT_LOG a WHERE a.entity_name = 'ORDERS' AND a.entity_id = CAST(o.id_order AS TEXT) AND a.action = 'creation');
+
+INSERT INTO AUDIT_LOG (action, entity_name, entity_id, details, id_user)
+SELECT 'create', 'PRODUCT', CAST(p.id_product AS TEXT), p.name || ' : disponible', u.id_user
+FROM PRODUCT p CROSS JOIN USERS u
+WHERE u.email = 'gestionnaire@example.com'
+AND p.name IN ('Margherita', 'Regina', 'Diavola', 'Quattro Formaggi', 'Ortolana', 'Funghi')
+AND NOT EXISTS (SELECT 1 FROM AUDIT_LOG a WHERE a.entity_name = 'PRODUCT' AND a.entity_id = CAST(p.id_product AS TEXT) AND a.action = 'create');
+
+INSERT INTO AUDIT_LOG (action, entity_name, entity_id, details, id_user)
+SELECT 'create', 'EXPENSE', CAST(e.id_expense AS TEXT), 'Dépense enregistrée : ' || e.label, u.id_user
+FROM EXPENSE e CROSS JOIN USERS u
+WHERE u.email = 'gestionnaire@example.com'
+AND e.label IN ('Farine et tomates', 'Carburant livraison', 'Salaires (acompte)')
+AND NOT EXISTS (SELECT 1 FROM AUDIT_LOG a WHERE a.entity_name = 'EXPENSE' AND a.entity_id = CAST(e.id_expense AS TEXT) AND a.action = 'create');

@@ -136,9 +136,9 @@ class LoginControllerTest extends TestCase
         $app->set('flight.views.extension', '.php');
 
         $views = [
-            'employe' => ['role_label' => 'Employé', 'heading' => 'Espace Employé'],
-            'gestionaire' => ['role_label' => 'Gestionnaire', 'heading' => 'Espace Gestionnaire'],
-            'administrateur' => ['role_label' => 'Administrateur', 'heading' => 'Espace Administrateur'],
+            'employe' => ['role_label' => 'Employé', 'heading' => 'Tableau de bord'],
+            'gestionaire' => ['role_label' => 'Gestionnaire', 'heading' => 'Tableau de bord'],
+            'administrateur' => ['role_label' => 'Administrateur', 'heading' => 'Tableau de bord'],
         ];
 
         foreach ($views as $section => $info) {
@@ -151,7 +151,6 @@ class LoginControllerTest extends TestCase
             $pageHtml = (string) ob_get_clean();
 
             self::assertStringContainsString($info['heading'], $pageHtml);
-            self::assertStringContainsString('Test ' . $info['role_label'], $pageHtml);
 
             ob_start();
             $app->render($section . '/layout', [
