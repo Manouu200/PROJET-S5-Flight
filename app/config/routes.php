@@ -10,20 +10,33 @@
 
 use App\Controller\CustomerController;
 use App\Controller\HomeController;
+use App\Controller\InscriptionController;
+use App\Controller\LoginController;
+use App\Middleware\PermissionMiddleware;
+use App\Middleware\RoleMiddleware;
 use App\Middleware\SecurityHeadersMiddleware;
 use flight\net\Router;
 
 $router->group('', function (Router $router) {
     $router->get('/', [HomeController::class, 'index']);
-    $router->get('/administrateur', [CustomerController::class, 'dashboard']);
-    foreach (['employe', 'gestionaire'] as $section) {
-        $router->get('/' . $section, [CustomerController::class, 'dashboard']);
-        $router->get('/' . $section . '/clients', [CustomerController::class, 'clients']);
-        $router->get('/' . $section . '/clients/nouveau', [CustomerController::class, 'newClient']);
-        $router->post('/' . $section . '/clients', [CustomerController::class, 'storeClient']);
-        $router->get('/' . $section . '/clients/@id:[0-9]+/modifier', [CustomerController::class, 'editClient']);
-        $router->post('/' . $section . '/clients/@id:[0-9]+', [CustomerController::class, 'updateClient']);
-        $router->post('/' . $section . '/clients/@id:[0-9]+/supprimer', [CustomerController::class, 'deleteClient']);
-        $router->get('/' . $section . '/clients/@id:[0-9]+', [CustomerController::class, 'detail']);
-    }
+    $router->get('/inscription', [InscriptionController::class, 'show']);
+    $router->post('/inscription', [InscriptionController::class, 'store']);
+    $router->get('/login', [LoginController::class, 'show']);
+    $router->post('/login', [LoginController::class, 'store']);
+    $router->get('/logout', [LoginController::class, 'logout']);
+
+    $router->group('', function (Router $router) {
+        $router->get('/administrateur', [CustomerController::class, 'dashboard']);
+        $router->get('/gestionnaire', [CustomerController::class, 'redirectGestionnaire']);
+        foreach (['employe', 'gestionaire'] as $section) {
+            $router->get('/' . $section, [CustomerController::class, 'dashboard']);
+            $router->get('/' . $section . '/clients', [CustomerController::class, 'clients']);
+            $router->get('/' . $section . '/clients/nouveau', [CustomerController::class, 'newClient']);
+            $router->post('/' . $section . '/clients', [CustomerController::class, 'storeClient']);
+            $router->get('/' . $section . '/clients/@id:[0-9]+/modifier', [CustomerController::class, 'editClient']);
+            $router->post('/' . $section . '/clients/@id:[0-9]+', [CustomerController::class, 'updateClient']);
+            $router->post('/' . $section . '/clients/@id:[0-9]+/supprimer', [CustomerController::class, 'deleteClient']);
+            $router->get('/' . $section . '/clients/@id:[0-9]+', [CustomerController::class, 'detail']);
+        }
+    }, [RoleMiddleware::class, PermissionMiddleware::class]);
 }, [SecurityHeadersMiddleware::class]);
