@@ -64,6 +64,8 @@ class InscriptionController
             'values' => $values,
             'csrf_token' => $this->csrfToken(),
             'succes' => $succes,
+            'base_url' => (string) ($this->app->get('flight.base_url') ?? '/'),
+            'csp_nonce' => (string) ($this->app->get('csp_nonce') ?? ''),
         ]);
     }
 

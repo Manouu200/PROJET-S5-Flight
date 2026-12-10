@@ -75,6 +75,51 @@ class InscriptionControllerTest extends TestCase
         self::assertSame(0, (int) $db->runQuery('SELECT COUNT(*) FROM USERS')->fetchColumn());
     }
 
+    public function testInscriptionViewRendersMaquetteAssetsAndToggle(): void
+    {
+        $app = new Engine();
+        $app->set('flight.views.path', dirname(__DIR__, 2) . '/app/views');
+        $app->set('flight.views.extension', '.php');
+
+        ob_start();
+        $app->render('inscription/inscription', [
+            'errors' => ["L'email est invalide."],
+            'values' => ['nom' => 'Aina R.', 'email' => 'aina'],
+            'csrf_token' => 'csrf-inscr',
+            'succes' => false,
+            'base_url' => '/',
+            'csp_nonce' => 'nonce-inscr-123',
+        ]);
+        $html = (string) ob_get_clean();
+
+        self::assertStringContainsString('<link rel="stylesheet" href="/css/inscription.css" />', $html);
+        self::assertStringContainsString('Bon retour<br />en cuisine.', $html);
+        self::assertStringContainsString('id="toggle-password"', $html);
+        self::assertStringContainsString('L&#039;email est invalide.', $html);
+        self::assertStringContainsString('<script nonce="nonce-inscr-123" src="/js/inscription.js"></script>', $html);
+    }
+
+    public function testInscriptionViewRendersSuccessState(): void
+    {
+        $app = new Engine();
+        $app->set('flight.views.path', dirname(__DIR__, 2) . '/app/views');
+        $app->set('flight.views.extension', '.php');
+
+        ob_start();
+        $app->render('inscription/inscription', [
+            'errors' => [],
+            'values' => ['nom' => '', 'email' => ''],
+            'csrf_token' => 'csrf-inscr',
+            'succes' => true,
+            'base_url' => '/',
+            'csp_nonce' => 'nonce-inscr-123',
+        ]);
+        $html = (string) ob_get_clean();
+
+        self::assertStringContainsString('Demande envoyée', $html);
+        self::assertStringContainsString('href="/login"', $html);
+    }
+
     /**
      * @return \PHPUnit\Framework\MockObject\MockObject&Engine
      */

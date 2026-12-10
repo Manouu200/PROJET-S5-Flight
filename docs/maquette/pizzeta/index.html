@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Pizzeta — pizzas faites main</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;700&family=Fraunces:ital,opsz,wght@0,9..144,800;1,9..144,600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <header class="awning">
+      <nav class="sign">
+        <a class="logo" href="#">Pizzeta</a><a href="#menu">Le menu</a
+        ><a href="#commander">Commander</a><a class="tel" id="tel"></a>
+      </nav>
+    </header>
+    <section class="hero">
+      <div>
+        <h1>Pétrie à la main,<em>cuite au feu de bois.</em></h1>
+        <p>
+          Des pizzas napolitaines préparées chaque jour dans notre cuisine
+          d'<span class="city"></span>. Choisissez au menu, appelez-nous, et on
+          s'occupe du reste.
+        </p>
+        <div class="cta">
+          <a class="btn" id="call">Appeler pour commander</a
+          ><a class="btn ghost" href="#menu">Voir le menu</a>
+        </div>
+      </div>
+      <div class="plate">
+        <img class="pz" id="heroimg" alt="Pizza Margherita" /><svg
+          class="ring"
+          viewBox="0 0 200 200"
+          aria-hidden="true"
+        >
+          <defs>
+            <path
+              id="c"
+              d="M100,100 m-88,0 a88,88 0 1,1 176,0 a88,88 0 1,1 -176,0"
+            />
+          </defs>
+          <text>
+            <textPath href="#c">
+              PIZZETA · VERA PIZZA · FATTA A MANO · PIZZETA · VERA PIZZA · FATTA
+              A MANO ·
+            </textPath>
+          </text>
+        </svg>
+        <div class="sticker">Livré<br />en <span id="delay"></span></div>
+      </div>
+    </section>
+    <section class="menu" id="menu">
+      <div class="wrap">
+        <h2>Le menu du jour</h2>
+        <div class="chips" id="chips"></div>
+        <div class="grid" id="grid"></div>
+      </div>
+    </section>
+    <section class="how" id="commander">
+      <div class="wrap">
+        <h2>Commander, c'est simple</h2>
+        <div class="steps">
+          <div>
+            <h3>Vous appelez</h3>
+            <p>
+              Dites-nous vos pizzas et votre adresse. Pas de compte à créer.
+            </p>
+          </div>
+          <div>
+            <h3>Nous préparons</h3>
+            <p>Pâte du jour, garnitures fraîches, cuisson minute.</p>
+          </div>
+          <div>
+            <h3>On vous livre</h3>
+            <p>Votre commande arrive chaude. Vous payez à la livraison.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="visit">
+      <div class="wrap">
+        <div>
+          <h2>Une envie de pizza ?</h2>
+          <p id="hours"></p>
+          <p id="addr"></p>
+        </div>
+        <a class="big" id="big"></a>
+      </div>
+    </section>
+    <footer>© Pizzeta · <a href="login.html">Espace équipe</a></footer>
+    <dialog id="dlg"></dialog>
+    <script src="js/data.js"></script>
+    <script>
+      const $ = (s) => document.querySelector(s);
+      let cat = "Toutes";
+      const tel = "tel:" + CFG.phone.replace(/\s/g, "");
+      ["tel", "call", "big"].forEach((i) => {
+        const e = $("#" + i);
+        e.href = tel;
+        e.textContent = i == "call" ? "Appeler le " + CFG.phone : CFG.phone;
+      });
+      $("#delay").textContent = CFG.delay;
+      $("#hours").textContent = "Ouvert " + CFG.hours;
+      $("#addr").textContent = CFG.addr;
+      document.querySelector(".city").textContent = CFG.city;
+      const P = () => S.pizzas.filter((p) => p.on);
+      $("#heroimg").src = S.pizzas[0].img;
+      function draw() {
+        $("#chips").innerHTML = ["Toutes", ...CATS]
+          .map(
+            (c) =>
+              `<button class="chip ${c == cat ? "on" : ""}" data-c="${c}">${c}</button>`,
+          )
+          .join("");
+        $("#grid").innerHTML = P()
+          .filter((p) => cat == "Toutes" || p.c == cat)
+          .map(
+            (p) =>
+              `<button class="card" data-i="${p.id}"><img src="${p.img}" alt=""><span class="price">${fmt(p.p)}</span><span class="cat">${p.c}</span><h3>${p.n}</h3><p>${p.d}</p></button>`,
+          )
+          .join("");
+      }
+      document.addEventListener("click", (e) => {
+        const c = e.target.closest("[data-c]"),
+          k = e.target.closest("[data-i]");
+        if (c) {
+          cat = c.dataset.c;
+          draw();
+        }
+        if (k) {
+          const p = S.pizzas.find((x) => x.id == k.dataset.i);
+          $("#dlg").innerHTML =
+            `<img src="${p.img}" alt="${p.n}"><div><span class="cat">${p.c}</span><h3>${p.n} — ${fmt(p.p)}</h3><p style="margin:.6rem 0 1.2rem">${p.d}</p><a class="btn" href="${tel}">Commander au ${CFG.phone}</a> <button class="btn ghost" onclick="dlg.close()">Fermer</button></div>`;
+          $("#dlg").showModal();
+        }
+      });
+      $("#dlg").addEventListener("click", (e) => {
+        if (e.target == e.currentTarget) e.target.close();
+      });
+      draw();
+    </script>
+  </body>
+</html>

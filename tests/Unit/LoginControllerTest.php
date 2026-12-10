@@ -179,16 +179,22 @@ class LoginControllerTest extends TestCase
 
         ob_start();
         $app->render('login/login', [
-            'errors' => [],
-            'values' => ['email' => ''],
+            'errors' => ['Email ou mot de passe incorrect.'],
+            'values' => ['email' => 'aina@example.com'],
             'csrf_token' => 'csrf-abc',
             'base_url' => '/',
             'csp_nonce' => 'nonce-xyz',
         ]);
         $html = (string) ob_get_clean();
 
+        $this->assertStringContainsString('<link rel="stylesheet" href="/css/login.css" />', $html);
+        $this->assertStringContainsString('Bon retour<br />en cuisine.', $html);
         $this->assertStringContainsString('id="mdp"', $html);
         $this->assertStringContainsString('id="toggle-mdp"', $html);
+        $this->assertStringContainsString('data-email="employe@example.com"', $html);
+        $this->assertStringContainsString('data-email="gestionnaire@example.com"', $html);
+        $this->assertStringContainsString('data-email="admin@example.com"', $html);
+        $this->assertStringContainsString('Email ou mot de passe incorrect.', $html);
         $this->assertStringContainsString('<script nonce="nonce-xyz" src="/js/login.js"></script>', $html);
     }
 
