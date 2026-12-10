@@ -4,7 +4,6 @@
 /.vagrant/
 /.runway-creds.json
 /app/config/config.php
-/database.sqlite
 /app/cache/*
 !/app/cache/.gitkeep
 /app/log/*

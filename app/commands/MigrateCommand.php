@@ -149,14 +149,14 @@ class MigrateCommand extends AbstractBaseCommand
             . DIRECTORY_SEPARATOR . 'config' . DIRECTORY_SEPARATOR . 'config.php';
 
         if (!is_file($configFile)) {
-            throw new \RuntimeException(
-                'app/config/config.php not found. Copy config_sample.php first.'
-            );
+            // .env-only mode: fall back to the committed defaults.
+            $configFile = $projectRoot . DIRECTORY_SEPARATOR . 'app'
+                . DIRECTORY_SEPARATOR . 'config' . DIRECTORY_SEPARATOR . 'config_sample.php';
         }
 
         $fileConfig = require $configFile;
         if (!is_array($fileConfig)) {
-            throw new \RuntimeException('config.php must return an array.');
+            throw new \RuntimeException('Config file must return an array.');
         }
 
         $merged = Config::mergeEnv($fileConfig, $_ENV);

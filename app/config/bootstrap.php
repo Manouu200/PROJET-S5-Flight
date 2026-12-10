@@ -8,7 +8,7 @@
  *     → vendor/autoload
  *     → load .env → $_ENV
  *     → Flight::app()
- *     → config.php (literals) + Config::mergeEnv
+ *     → config.php if present else config_sample.php (literals) + Config::mergeEnv
  *     → apply flight.* / timezone / CSP nonce
  *     → services.php (SimplePdo, Dice)
  *     → routes.php
@@ -28,16 +28,15 @@ Env::load($projectRoot . $ds . '.env');
 
 $configPath = __DIR__ . $ds . 'config.php';
 if (file_exists($configPath) === false) {
-    Flight::halt(
-        500,
-        'Config file not found. Copy app/config/config_sample.php to app/config/config.php'
-    );
+    // .env-only mode: fall back to the committed defaults; the env overlay
+    // below wins for every mapped key (APP_*, FLIGHT_BASE_URL, DB_*).
+    $configPath = __DIR__ . $ds . 'config_sample.php';
 }
 
 // Prefer instance over static facade for testability
 $app = Flight::app();
 
-// Layer 2: literal config.php (Runway config:set / config:get safe)
+// Layer 2: literal config defaults (config.php if present, else config_sample.php; Runway config:set / config:get safe)
 $fileConfig = require $configPath;
 
 // Layer 3: merge — env wins for mapped keys when set
