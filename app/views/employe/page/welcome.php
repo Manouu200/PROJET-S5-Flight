@@ -14,7 +14,7 @@ $canReadCustomers = $permissions === [] || in_array('customer.read', $permission
 <div class="card">
     <p><span class="badge"><?= htmlspecialchars($role_label, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></span></p>
     <p>Bienvenue, <strong><?= htmlspecialchars($user_name, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></strong>, dans votre espace utilisateur.</p>
-    <p>Vous pouvez consulter et enregistrer les clients ainsi que suivre les commandes de la pizzeria.</p>
+    <p>Vous pouvez consulter et gérer les clients de la pizzeria.</p>
     <?php if ($permissions !== []): ?>
         <p class="field-label">Droits actifs</p>
         <p>
