@@ -6,7 +6,6 @@ namespace App\Controller;
 
 use App\Service\AuthorizationService;
 use App\Service\CustomerService;
-use App\Service\WorkspaceService;
 use flight\Engine;
 use flight\net\Request;
 use flight\Session;
@@ -25,227 +24,21 @@ class CustomerController
     /** @var AuthorizationService */
     private $auth;
 
-    /** @var WorkspaceService */
-    private $workspace;
-
     public function __construct(
         Engine $app,
         CustomerService $customers,
         Session $session,
-        AuthorizationService $auth,
-        WorkspaceService $workspace
+        AuthorizationService $auth
     ) {
         $this->app = $app;
         $this->customers = $customers;
         $this->session = $session;
         $this->auth = $auth;
-        $this->workspace = $workspace;
     }
 
     public function dashboard(): void
     {
-        $section = $this->section();
-        $userId = $this->sessionUserId();
-        if ($section === 'gestionaire') {
-            $data = $this->workspace->managerSummary();
-            $this->renderPage('welcome', $data, 'Tableau de bord');
-            return;
-        }
-
-        $data = ['summary' => $this->workspace->employeeSummary($userId)];
-        $orders = $this->workspace->orders($userId);
-        $data['next_order'] = $orders[0] ?? null;
-        $this->renderPage('welcome', $data, 'Tableau de bord');
-    }
-
-    public function workspace(): void
-    {
-        $path = (string) $this->app->request()->url;
-        $screen = trim((string) parse_url($path, PHP_URL_PATH), '/');
-        $parts = explode('/', $screen);
-        $key = (string) end($parts);
-        $labels = [
-            'nouvelle' => ['Nouvelle commande', 'new-order'],
-            'commandes' => ['Commandes', 'orders'],
-            'historique' => ['Historique', 'history'],
-            'menu' => ['Gestion du menu', 'menu'],
-            'finances' => ['Finances', 'finances'],
-            'comptes' => ['Comptes et rôles', 'accounts'],
-            'journal' => ['Journal des activités', 'audit'],
-        ];
-        $definition = $labels[$key] ?? ['Espace de travail', 'dashboard'];
-        $userId = $this->sessionUserId();
-        $data = ['screen_title' => $definition[0], 'active_page' => $definition[1], 'screen_key' => $key];
-        if ($key === 'nouvelle' || $key === 'menu') {
-            $data['products'] = $this->workspace->products();
-            $data['csrf_token'] = $this->csrfToken();
-            if ($key === 'menu') {
-                $data['categories'] = $this->workspace->categories();
-            }
-        } elseif ($key === 'commandes') {
-            $filter = trim((string) ($this->app->request()->query->statut ?? ''));
-            $data['orders'] = $this->workspace->orders($this->section() === 'employe' ? $userId : null, $filter ?: null);
-            $data['status_labels'] = $this->customers->orderStatusLabels();
-            $data['selected_status'] = $filter;
-            $data['csrf_token'] = $this->csrfToken();
-        } elseif ($key === 'historique') {
-            $filter = trim((string) ($this->app->request()->query->statut ?? ''));
-            $data['history'] = $this->workspace->history($this->section() === 'employe' ? $userId : null, $filter ?: null);
-            $data['status_labels'] = $this->customers->orderStatusLabels();
-            $data['selected_status'] = $filter;
-        } elseif ($key === 'finances') {
-            $finance = $this->workspace->financeSummary();
-            $data = array_merge($data, $finance);
-            $data['csrf_token'] = $this->csrfToken();
-        }
-        $this->renderPage('workspace', [
-            'screen_title' => $definition[0],
-            'active_page' => $definition[1],
-            'screen_key' => $data['screen_key'],
-            'products' => $data['products'] ?? [],
-            'categories' => $data['categories'] ?? [],
-            'csrf_token' => $data['csrf_token'] ?? '',
-            'orders' => $data['orders'] ?? [],
-            'status_labels' => $data['status_labels'] ?? [],
-            'selected_status' => $data['selected_status'] ?? '',
-            'history' => $data['history'] ?? [],
-            'paid' => $data['paid'] ?? 0,
-            'expenses_total' => $data['expenses_total'] ?? 0,
-            'profit' => $data['profit'] ?? 0,
-            'expenses' => $data['expenses'] ?? [],
-        ], $definition[0]);
-    }
-
-    public function storeOrder(): void
-    {
-        $data = $this->app->request()->data;
-        if (!$this->isValidCsrfToken((string) ($data->csrf_token ?? ''))) {
-            $this->app->halt(403, 'Jeton de sécurité invalide. Rechargez le formulaire.');
-            return;
-        }
-        $name = trim((string) ($data->customer_name ?? ''));
-        $phone = trim((string) ($data->phone ?? ''));
-        $address = trim((string) ($data->address ?? ''));
-        $quantities = $data->quantities ?? [];
-        if ($name === '' || $phone === '' || $address === '' || !is_array($quantities)) {
-            $this->setFlash('Renseignez le client, son téléphone, son adresse et les pizzas.', 'error');
-            $this->app->redirect('/employe/commandes/nouvelle');
-            return;
-        }
-
-        $customerId = null;
-        foreach ($this->customers->all() as $customer) {
-            if (preg_replace('/\\D+/', '', (string) $customer->phone) === preg_replace('/\\D+/', '', $phone)) {
-                $customerId = (int) $customer->id_customer;
-                break;
-            }
-        }
-        if ($customerId === null) {
-            $customer = $this->customers->create($name, $phone, $address);
-            $customerId = (int) $customer->id_customer;
-        }
-
-        try {
-            $orderId = $this->workspace->createOrder($this->sessionUserId(), $customerId, $quantities);
-        } catch (\InvalidArgumentException $exception) {
-            $this->setFlash($exception->getMessage(), 'error');
-            $this->app->redirect('/employe/commandes/nouvelle');
-            return;
-        }
-        $this->setFlash('Commande #' . $orderId . ' enregistrée.');
-        $this->app->redirect('/employe/commandes');
-    }
-
-    public function advanceOrder(string $id): void
-    {
-        if (!ctype_digit($id) || (int) $id < 1) {
-            $this->app->halt(404, 'Commande introuvable.');
-            return;
-        }
-        $data = $this->app->request()->data;
-        if (!$this->isValidCsrfToken((string) ($data->csrf_token ?? ''))) {
-            $this->app->halt(403, 'Jeton de sécurité invalide. Rechargez la page.');
-            return;
-        }
-        if (!$this->workspace->advanceOwnOrder((int) $id, $this->sessionUserId())) {
-            $this->setFlash('Cette commande ne peut plus avancer.', 'error');
-        } else {
-            $this->setFlash('Le statut de la commande a été avancé.');
-        }
-        $this->app->redirect('/employe/commandes');
-    }
-
-    public function payOrder(string $id): void
-    {
-        if (!ctype_digit($id) || (int) $id < 1) {
-            $this->app->halt(404, 'Commande introuvable.');
-            return;
-        }
-        $data = $this->app->request()->data;
-        if (!$this->isValidCsrfToken((string) ($data->csrf_token ?? ''))) {
-            $this->app->halt(403, 'Jeton de sécurité invalide. Rechargez la page.');
-            return;
-        }
-        if (!$this->workspace->markOwnOrderPaid((int) $id, $this->sessionUserId())) {
-            $this->setFlash('Cette commande est déjà payée ou ne vous appartient pas.', 'error');
-        } else {
-            $this->setFlash('Paiement enregistré.');
-        }
-        $this->app->redirect('/employe/commandes');
-    }
-
-    public function createProduct(): void
-    {
-        $this->persistProduct(null);
-    }
-
-    public function updateProduct(string $id): void
-    {
-        if (!ctype_digit($id) || (int) $id < 1) {
-            $this->app->halt(404, 'Produit introuvable.');
-            return;
-        }
-        $this->persistProduct((int) $id);
-    }
-
-    public function createExpense(): void
-    {
-        $data = $this->app->request()->data;
-        if (!$this->isValidCsrfToken((string) ($data->csrf_token ?? ''))) {
-            $this->app->halt(403, 'Jeton de sécurité invalide. Rechargez le formulaire.');
-            return;
-        }
-        $label = trim((string) ($data->label ?? ''));
-        $amount = filter_var($data->amount ?? null, FILTER_VALIDATE_FLOAT);
-        if ($label === '' || !is_float($amount) || $amount <= 0) {
-            $this->setFlash('Saisissez un libellé et un montant valide.', 'error');
-            $this->app->redirect('/gestionaire/finances');
-            return;
-        }
-        $this->workspace->createExpense($label, $amount, $this->sessionUserId());
-        $this->setFlash('Dépense enregistrée.');
-        $this->app->redirect('/gestionaire/finances');
-    }
-
-    private function persistProduct(?int $productId): void
-    {
-        $data = $this->app->request()->data;
-        if (!$this->isValidCsrfToken((string) ($data->csrf_token ?? ''))) {
-            $this->app->halt(403, 'Jeton de sécurité invalide. Rechargez le formulaire.');
-            return;
-        }
-        $name = trim((string) ($data->name ?? ''));
-        $categoryId = filter_var($data->id_category ?? null, FILTER_VALIDATE_INT);
-        $price = filter_var($data->price ?? null, FILTER_VALIDATE_FLOAT);
-        $available = filter_var($data->is_available ?? 1, FILTER_VALIDATE_INT);
-        if ($name === '' || !is_int($categoryId) || $categoryId < 1 || !is_float($price) || $price < 0 || !in_array($available, [0, 1], true)) {
-            $this->setFlash('Vérifiez le nom, la catégorie et le prix du produit.', 'error');
-            $this->app->redirect('/gestionaire/menu');
-            return;
-        }
-        $this->workspace->saveProduct($name, $categoryId, $price, $available, $this->sessionUserId(), $productId);
-        $this->setFlash($productId === null ? 'Pizza ajoutée au catalogue.' : 'Produit modifié.');
-        $this->app->redirect('/gestionaire/menu');
+        $this->renderPage('welcome', [], 'Tableau de bord');
     }
 
     public function redirectGestionnaire(): void
@@ -511,9 +304,7 @@ class CustomerController
             'csp_nonce' => $cspNonce,
             'content' => $content,
             'title' => $title,
-            'active_page' => isset($data['active_page'])
-                ? (string) $data['active_page']
-                : ($view === 'welcome' ? 'dashboard' : 'clients'),
+            'active_page' => $view === 'welcome' ? 'dashboard' : 'clients',
         ]);
     }
 
@@ -538,11 +329,5 @@ class CustomerController
             return 'administrateur';
         }
         return 'employe';
-    }
-
-    private function sessionUserId(): int
-    {
-        $userId = $this->session->get('user_id');
-        return is_int($userId) || (is_string($userId) && ctype_digit($userId)) ? (int) $userId : 0;
     }
 }

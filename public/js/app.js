@@ -3,9 +3,11 @@
   var links = document.querySelectorAll(".sidebar nav a[data-nav]");
 
   function setActive(url) {
+    var isDashboard = /\/(?:employe|gestionaire|administrateur)\/?$/.test(url.pathname);
     links.forEach(function (link) {
-      var linkUrl = new URL(link.href, window.location.href);
-      var active = linkUrl.pathname === url.pathname;
+      var active = isDashboard
+        ? link.getAttribute("data-nav") === "dashboard"
+        : link.getAttribute("data-nav") === "clients";
       link.classList.toggle("active", active);
     });
   }

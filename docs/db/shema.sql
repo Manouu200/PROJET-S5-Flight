@@ -28,6 +28,7 @@ CREATE TABLE USERS (
     email TEXT NOT NULL UNIQUE,
     password_hash TEXT NOT NULL,
     is_active INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1)),
+    registration_status TEXT NOT NULL DEFAULT 'accepted' CHECK (registration_status IN ('pending', 'accepted', 'rejected')),
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     id_role INTEGER NOT NULL,
     FOREIGN KEY (id_role) REFERENCES ROLE(id_role)

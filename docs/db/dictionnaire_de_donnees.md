@@ -37,6 +37,7 @@ Représente les employés ou utilisateurs ayant accès au système.
 | `email`         | `TEXT`          | Unique, identifiant de connexion                  |
 | `password_hash` | `TEXT`          | Haché (jamais en clair)                           |
 | `is_active`     | `INTEGER (0/1)` | Défaut `1` ; compte désactivé = connexion refusée |
+| `registration_status` | `TEXT` | `pending`, `accepted` ou `rejected` ; défaut `accepted` pour les comptes existants |
 | `created_at`    | `DATETIME`      | Défaut : maintenant                               |
 
 ### `AUDIT_LOG`

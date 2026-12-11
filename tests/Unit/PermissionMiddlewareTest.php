@@ -30,6 +30,11 @@ class PermissionMiddlewareTest extends TestCase
             ['POST', '/employe/clients/12/supprimer', 'utilisateur'],
             ['GET', '/gestionaire/clients', 'gestionnaire'],
             ['GET', '/administrateur', 'administrateur'],
+            ['GET', '/administrateur/comptes', 'administrateur'],
+            ['POST', '/administrateur/comptes/12', 'administrateur'],
+            ['GET', '/administrateur/inscriptions', 'administrateur'],
+            ['POST', '/administrateur/inscriptions/12/accepter', 'administrateur'],
+            ['POST', '/administrateur/inscriptions/12/refuser', 'administrateur'],
         ];
 
         foreach ($allowedCases as [$method, $url, $role]) {
@@ -70,22 +75,6 @@ class PermissionMiddlewareTest extends TestCase
         $app->expects($this->once())->method('halt')->with(403, 'Accès refusé : permission insuffisante.');
 
         (new PermissionMiddleware($app, $this->createSessionMock(3), $auth))->before([]);
-    }
-
-    public function testRoleWorkspaceActionsRequireTheirSpecificPermissions(): void
-    {
-        $middleware = new PermissionMiddleware(
-            $this->createAppMock('GET', '/', null),
-            $this->createSessionMock(null),
-            new AuthorizationService($this->createDatabase())
-        );
-
-        self::assertSame('order.create', $middleware->requiredPermissionFor('POST', '/employe/commandes'));
-        self::assertSame('order.status.update', $middleware->requiredPermissionFor('POST', '/employe/commandes/42/avancer'));
-        self::assertSame('order.payment.update', $middleware->requiredPermissionFor('POST', '/employe/commandes/42/encaisser'));
-        self::assertSame('catalog.manage', $middleware->requiredPermissionFor('POST', '/gestionaire/menu/produit/12'));
-        self::assertSame('expense.manage', $middleware->requiredPermissionFor('POST', '/gestionaire/finances/depenses'));
-        self::assertSame('user.manage', $middleware->requiredPermissionFor('POST', '/administrateur/comptes/5'));
     }
 
     public function testAdministrateurWithoutCustomerReadIsDeniedOnClientsRoute(): void
@@ -140,7 +129,7 @@ class PermissionMiddlewareTest extends TestCase
         $db->runQuery('CREATE TABLE USERS (id_user INTEGER PRIMARY KEY AUTOINCREMENT, full_name TEXT NOT NULL, email TEXT NOT NULL UNIQUE, password_hash TEXT NOT NULL, is_active INTEGER NOT NULL DEFAULT 1, id_role INTEGER NOT NULL)');
 
         $db->runQuery("INSERT INTO ROLE (id_role, name) VALUES (1, 'utilisateur'), (2, 'gestionnaire'), (3, 'administrateur')");
-        $db->runQuery("INSERT INTO PERMISSION (id_permission, code) VALUES (1, 'dashboard.read'), (2, 'customer.read'), (3, 'customer.create'), (4, 'customer.update'), (5, 'customer.delete'), (6, 'user.read')");
+        $db->runQuery("INSERT INTO PERMISSION (id_permission, code) VALUES (1, 'dashboard.read'), (2, 'customer.read'), (3, 'customer.create'), (4, 'customer.update'), (5, 'customer.delete'), (6, 'user.read'), (7, 'user.manage'), (8, 'role.manage')");
 
         foreach ([1, 2] as $roleId) {
             foreach ([1, 2, 3, 4, 5] as $permId) {
@@ -148,6 +137,7 @@ class PermissionMiddlewareTest extends TestCase
             }
         }
         $db->runQuery('INSERT INTO ROLE_PERMISSION (id_role, id_permission) VALUES (3, 6)');
+        $db->runQuery('INSERT INTO ROLE_PERMISSION (id_role, id_permission) VALUES (3, 7), (3, 8)');
 
         $db->runQuery("INSERT INTO USERS (id_user, full_name, email, password_hash, is_active, id_role) VALUES (1, 'Employé', 'e@example.com', 'h', 1, 1), (2, 'Gestionnaire', 'g@example.com', 'h', 1, 2), (3, 'Admin', 'a@example.com', 'h', 1, 3)");
 

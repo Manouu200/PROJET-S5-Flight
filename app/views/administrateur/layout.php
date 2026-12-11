@@ -7,9 +7,15 @@ declare(strict_types=1);
 /** @var string $user_name */
 /** @var string $csp_nonce */
 /** @var string $active_page */
+/** @var int $pending_count */
 $role_label = $role_label ?? 'Administrateur';
 $user_name = $user_name ?? $role_label;
 $csp_nonce = $csp_nonce ?? '';
+$active_page = $active_page ?? 'dashboard';
+$pending_count = $pending_count ?? 0;
+$url = static function (string $path) use ($base_url): string {
+    return htmlspecialchars($base_url . $path, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+};
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -26,15 +32,17 @@ $csp_nonce = $csp_nonce ?? '';
     <aside class="sidebar">
         <div class="brand">Pizzeta</div>
         <nav>
-            <a href="<?= htmlspecialchars($base_url, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>administrateur" data-nav="dashboard" class="<?= ($active_page ?? 'dashboard') === 'dashboard' ? 'active' : '' ?>">Tableau de bord</a>
-            <a href="<?= htmlspecialchars($base_url, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>administrateur/comptes" data-nav="accounts" class="<?= ($active_page ?? '') === 'accounts' ? 'active' : '' ?>">Comptes et rôles</a>
-            <a href="<?= htmlspecialchars($base_url, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>administrateur/journal" data-nav="audit" class="<?= ($active_page ?? '') === 'audit' ? 'active' : '' ?>">Journal des activités</a>
+            <a href="<?= $url('administrateur') ?>" class="<?= $active_page === 'dashboard' ? 'active' : '' ?>">Tableau de bord</a>
+            <a href="<?= $url('administrateur/comptes') ?>" class="<?= $active_page === 'accounts' ? 'active' : '' ?>">Comptes et rôles</a>
+            <a href="<?= $url('administrateur/inscriptions') ?>" class="<?= $active_page === 'registrations' ? 'active' : '' ?>">
+                Inscriptions<?php if ($pending_count > 0): ?> <span class="nav-count"><?= (int) $pending_count ?></span><?php endif; ?>
+            </a>
         </nav>
         <div class="sidebar-footer">
             <div class="user-name"><?= htmlspecialchars((string) $user_name, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></div>
             <div class="user-role"><?= htmlspecialchars((string) $role_label, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></div>
             <div class="user-links">
-                <a href="<?= htmlspecialchars($base_url, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>logout" class="logout">Déconnexion</a> · <a href="<?= htmlspecialchars($base_url, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">Site public</a>
+                <a href="<?= $url('logout') ?>" class="logout">Déconnexion</a> · <a href="<?= $url('') ?>">Site public</a>
             </div>
         </div>
     </aside>

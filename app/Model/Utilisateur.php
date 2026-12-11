@@ -13,6 +13,7 @@ use flight\database\SimplePdo;
  * @property string $email
  * @property string $password_hash
  * @property int $is_active
+ * @property string $registration_status
  * @property string $created_at
  * @property int $id_role
  */

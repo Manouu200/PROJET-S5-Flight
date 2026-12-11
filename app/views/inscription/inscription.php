@@ -139,14 +139,17 @@ $esc = static function ($value): string {
         <?php if ($succes): ?>
           <div class="f">
             <h2 class="logo form-title">Demande envoyée</h2>
-            <p>Votre compte a bien été créé avec le rôle Employé. Vous pouvez maintenant vous connecter ; un administrateur pourra modifier votre rôle si nécessaire.</p>
+            <p>Votre demande d'inscription a bien été envoyée. Un administrateur doit la valider et vous attribuer un rôle. Vous pourrez ensuite vous connecter.</p>
             <a class="btn" href="<?= $esc($base_url) ?>login">Retour à la connexion</a>
           </div>
         <?php else: ?>
           <form class="f" id="f" method="post" novalidate>
             <input type="hidden" name="csrf_token" value="<?= $esc($csrf_token) ?>" />
             <h2 class="logo form-title">Inscription</h2>
-            <p class="form-note">Votre compte sera créé avec le rôle Employé. Un administrateur pourra ensuite modifier votre rôle.</p>
+            <p class="form-note">
+              Votre compte sera activé après validation par un administrateur, qui
+              vous attribuera un rôle.
+            </p>
             <label>
               Nom complet
               <input id="nom" name="nom" autocomplete="name" required value="<?= $esc($values['nom'] ?? '') ?>" />
@@ -207,7 +210,7 @@ $esc = static function ($value): string {
                 <?php endforeach; ?>
               </div>
             <?php endif; ?>
-            <button class="btn" type="submit">Créer mon compte</button>
+            <button class="btn" type="submit">Envoyer ma demande</button>
             <p class="form-login-link">
               Déjà un compte ?
               <a href="<?= $esc($base_url) ?>login">Se connecter</a>

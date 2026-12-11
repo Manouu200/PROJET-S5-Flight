@@ -56,12 +56,26 @@ class InscriptionService
 
         $passwordHash = password_hash($mdp, PASSWORD_DEFAULT);
 
+        $existing = $this->db->runQuery(
+            'SELECT id_user FROM USERS WHERE email = ? AND registration_status = ?',
+            [$email, 'rejected']
+        )->fetchColumn();
+        if ($existing !== false) {
+            $this->db->runQuery(
+                'UPDATE USERS SET full_name = ?, password_hash = ?, id_role = ?, is_active = 0, registration_status = ? WHERE id_user = ?',
+                [$nom, $passwordHash, $roleId, 'pending', (int) $existing]
+            );
+            return ['errors' => [], 'utilisateur' => $this->find((int) $existing)];
+        }
+
         $utilisateur = new Utilisateur($this->db);
         $utilisateur->copyFrom([
             'full_name' => $nom,
             'email' => $email,
             'password_hash' => $passwordHash,
             'id_role' => $roleId,
+            'is_active' => 0,
+            'registration_status' => 'pending',
         ]);
         $utilisateur->insert();
 
@@ -70,7 +84,10 @@ class InscriptionService
 
     public function emailExists(string $email): bool
     {
-        return $this->findByEmail($email) !== null;
+        return $this->db->runQuery(
+            'SELECT 1 FROM USERS WHERE email = ? AND registration_status <> ?',
+            [$this->normalizeEmail($email), 'rejected']
+        )->fetchColumn() !== false;
     }
 
     public function findByEmail(string $email): ?Utilisateur
