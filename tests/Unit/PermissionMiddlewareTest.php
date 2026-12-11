@@ -30,6 +30,8 @@ class PermissionMiddlewareTest extends TestCase
             ['POST', '/employe/clients/12/supprimer', 'utilisateur'],
             ['GET', '/gestionaire/clients', 'gestionnaire'],
             ['GET', '/administrateur', 'administrateur'],
+            ['GET', '/employe/commandes/nouvelle', 'utilisateur'],
+            ['POST', '/employe/commandes/nouvelle', 'utilisateur'],
             ['GET', '/administrateur/comptes', 'administrateur'],
             ['POST', '/administrateur/comptes/12', 'administrateur'],
             ['GET', '/administrateur/inscriptions', 'administrateur'],
@@ -129,10 +131,10 @@ class PermissionMiddlewareTest extends TestCase
         $db->runQuery('CREATE TABLE USERS (id_user INTEGER PRIMARY KEY AUTOINCREMENT, full_name TEXT NOT NULL, email TEXT NOT NULL UNIQUE, password_hash TEXT NOT NULL, is_active INTEGER NOT NULL DEFAULT 1, id_role INTEGER NOT NULL)');
 
         $db->runQuery("INSERT INTO ROLE (id_role, name) VALUES (1, 'utilisateur'), (2, 'gestionnaire'), (3, 'administrateur')");
-        $db->runQuery("INSERT INTO PERMISSION (id_permission, code) VALUES (1, 'dashboard.read'), (2, 'customer.read'), (3, 'customer.create'), (4, 'customer.update'), (5, 'customer.delete'), (6, 'user.read'), (7, 'user.manage'), (8, 'role.manage')");
+        $db->runQuery("INSERT INTO PERMISSION (id_permission, code) VALUES (1, 'dashboard.read'), (2, 'customer.read'), (3, 'customer.create'), (4, 'customer.update'), (5, 'customer.delete'), (6, 'user.read'), (7, 'user.manage'), (8, 'role.manage'), (9, 'order.create')");
 
         foreach ([1, 2] as $roleId) {
-            foreach ([1, 2, 3, 4, 5] as $permId) {
+            foreach ([1, 2, 3, 4, 5, 9] as $permId) {
                 $db->runQuery('INSERT INTO ROLE_PERMISSION (id_role, id_permission) VALUES (?, ?)', [$roleId, $permId]);
             }
         }

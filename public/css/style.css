@@ -201,6 +201,14 @@ a { color: inherit; }
 .form-group label { font-weight: 700; font-size: 14px; display: block; margin-bottom: 8px; }
 .form-actions { display: flex; gap: 10px; }
 .actions form { display: inline-flex; }
+.order-card h2 { font-size: 21px; margin-bottom: 14px; }
+.order-customer-fields { align-items: flex-end; margin-bottom: 24px; }
+.order-customer-fields .input { width: min(245px, 100%); font-weight: 500; }
+.order-products td { vertical-align: middle; }
+.order-products th:nth-child(2), .order-products td:nth-child(2) { width: 28%; }
+.order-products .quantity-cell { width: 96px; }
+.order-quantity { width: 76px; height: 38px; border-radius: 10px; padding: 0 8px; }
+.order-total { margin: 18px 0 28px; }
 
 .menu-catalogue h2, .menu-add-card h2 { font-size: 21px; margin-bottom: 14px; }
 .menu-catalogue { margin-bottom: 18px; }
@@ -275,4 +283,6 @@ button[aria-busy="true"] { opacity: .7; cursor: wait; }
   .admin-stats, .employee-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .menu-detail-card { flex-direction: column; }
   .menu-detail-image { width: 100%; }
+  .order-customer-fields .form-group { width: 100%; }
+  .order-customer-fields .input { width: 100%; }
 }

@@ -6,9 +6,11 @@ namespace App\Controller;
 
 use App\Service\AuthorizationService;
 use App\Service\CustomerService;
+use App\Service\OrderService;
 use flight\Engine;
 use flight\net\Request;
 use flight\Session;
+use flight\util\Collection;
 
 class CustomerController
 {
@@ -17,6 +19,9 @@ class CustomerController
 
     /** @var CustomerService */
     private $customers;
+
+    /** @var OrderService */
+    private $orders;
 
     /** @var Session */
     private $session;
@@ -27,11 +32,13 @@ class CustomerController
     public function __construct(
         Engine $app,
         CustomerService $customers,
+        OrderService $orders,
         Session $session,
         AuthorizationService $auth
     ) {
         $this->app = $app;
         $this->customers = $customers;
+        $this->orders = $orders;
         $this->session = $session;
         $this->auth = $auth;
     }
@@ -39,6 +46,60 @@ class CustomerController
     public function dashboard(): void
     {
         $this->renderPage('welcome', [], 'Tableau de bord');
+    }
+
+    public function newOrder(): void
+    {
+        $this->renderPage('order-form', [
+            'products' => $this->orders->availableProducts(),
+            'errors' => [],
+            'values' => ['full_name' => '', 'phone' => '', 'address' => ''],
+            'quantities' => [],
+            'csrf_token' => $this->csrfToken(),
+        ], 'Nouvelle commande');
+    }
+
+    public function storeOrder(): void
+    {
+        $data = $this->app->request()->data;
+        if (!$this->isValidCsrfToken((string) ($data->csrf_token ?? ''))) {
+            $this->app->halt(403, 'Jeton de sécurité invalide. Rechargez la page.');
+            return;
+        }
+
+        $values = [
+            'full_name' => trim((string) ($data->full_name ?? '')),
+            'phone' => trim((string) ($data->phone ?? '')),
+            'address' => trim((string) ($data->address ?? '')),
+        ];
+        $submittedQuantities = $data->quantities ?? [];
+        if ($submittedQuantities instanceof Collection) {
+            $submittedQuantities = $submittedQuantities->jsonSerialize();
+        }
+        if (!is_array($submittedQuantities)) {
+            $submittedQuantities = [];
+        }
+        $userId = $this->session->get('user_id');
+        $result = $this->orders->create(
+            $values['full_name'],
+            $values['phone'],
+            $values['address'],
+            $submittedQuantities,
+            is_numeric($userId) ? (int) $userId : 0
+        );
+        if ($result['errors'] !== [] || $result['order_id'] === null) {
+            $this->renderPage('order-form', [
+                'products' => $this->orders->availableProducts(),
+                'errors' => $result['errors'],
+                'values' => $values,
+                'quantities' => $submittedQuantities,
+                'csrf_token' => $this->csrfToken(),
+            ], 'Nouvelle commande');
+            return;
+        }
+
+        $this->setFlash('Commande n°' . $result['order_id'] . ' enregistrée pour ' . $values['full_name'] . '.');
+        $this->app->redirect('/employe/commandes/' . (int) $result['order_id']);
     }
 
     public function redirectGestionnaire(): void
@@ -304,7 +365,7 @@ class CustomerController
             'csp_nonce' => $cspNonce,
             'content' => $content,
             'title' => $title,
-            'active_page' => $view === 'welcome' ? 'dashboard' : 'clients',
+            'active_page' => $view === 'welcome' ? 'dashboard' : ($view === 'order-form' ? 'new-order' : 'clients'),
         ]);
     }
 
