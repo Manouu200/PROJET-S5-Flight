@@ -38,6 +38,21 @@ class CustomerService
         return $customer instanceof Customer && $customer->isHydrated() ? $customer : null;
     }
 
+    public function findByIdentity(string $fullName, string $phone): ?Customer
+    {
+        $normalizedName = $this->normalizeName($fullName);
+        $normalizedPhone = $this->normalizePhone($phone);
+        foreach ($this->all() as $customer) {
+            if (
+                $this->normalizeName((string) $customer->full_name) === $normalizedName
+                && $this->normalizePhone((string) ($customer->phone ?? '')) === $normalizedPhone
+            ) {
+                return $customer;
+            }
+        }
+        return null;
+    }
+
     public function identityExists(string $fullName, string $phone, ?int $exceptId = null): bool
     {
         $normalizedName = $this->normalizeName($fullName);

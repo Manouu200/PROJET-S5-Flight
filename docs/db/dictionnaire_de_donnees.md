@@ -126,8 +126,10 @@ Référentiel des différents états d'avancement d'une commande.
 | Attribut     | Type      | Contrainte / Description                             |
 | :----------- | :-------- | :--------------------------------------------------- |
 | `id_status`  | `INTEGER` | Clé primaire                                         |
-| `label`      | `TEXT`    | Unique : reçue, en préparation, en livraison, livrée |
+| `label`      | `TEXT`    | Unique : `draft`, `validated`, `delivered`, `cancelled` |
 | `sort_order` | `INTEGER` | Ordre du processus                                   |
+
+Les statuts initiaux sont insérés par `seed.sql` : brouillon, validée, livrée et annulée.
 
 ### `ORDER_STATUS_HISTORY`
 

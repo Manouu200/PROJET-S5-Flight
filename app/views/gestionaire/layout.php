@@ -31,9 +31,8 @@ $csp_nonce = $csp_nonce ?? '';
         <div class="brand">Pizzeta</div>
         <nav>
             <a href="<?= htmlspecialchars($base_url, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?><?= htmlspecialchars($section, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>" data-nav="dashboard" class="<?= $active_page === 'dashboard' ? 'active' : '' ?>">Tableau de bord</a>
-            <!-- <a href="#">Nouvelle commande</a>
-            <a href="#">Commandes</a>
-            <a href="#">Historique personnel</a> -->
+            <a href="<?= htmlspecialchars($base_url, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>gestionaire/commandes" data-nav="orders" class="<?= $active_page === 'orders' ? 'active' : '' ?>">Commandes</a>
+            <a href="<?= htmlspecialchars($base_url, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?><?= htmlspecialchars($section, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>/menu" data-nav="menu" class="<?= $active_page === 'menu' ? 'active' : '' ?>">Gestion du menu</a>
             <a href="<?= htmlspecialchars($base_url, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?><?= htmlspecialchars($section, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>/clients" data-nav="clients" class="<?= $active_page === 'clients' ? 'active' : '' ?>">Clients</a>
         </nav>
         <div class="sidebar-footer">

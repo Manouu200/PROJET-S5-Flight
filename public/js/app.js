@@ -4,13 +4,40 @@
 
   function setActive(url) {
     var isDashboard = /\/(?:employe|gestionaire|administrateur)\/?$/.test(url.pathname);
+    var isNewOrder = /\/employe\/commandes\/nouvelle\/?$/.test(url.pathname);
+    var isHistory = /\/employe\/historique\/?$/.test(url.pathname);
+    var isOrders = /\/(?:employe|gestionaire)\/commandes(?:\/|$)/.test(url.pathname) && !isNewOrder;
     links.forEach(function (link) {
       var active = isDashboard
         ? link.getAttribute("data-nav") === "dashboard"
-        : link.getAttribute("data-nav") === "clients";
+        : isNewOrder
+          ? link.getAttribute("data-nav") === "new-order"
+          : isHistory
+            ? link.getAttribute("data-nav") === "history"
+            : isOrders
+              ? link.getAttribute("data-nav") === "orders"
+              : link.getAttribute("data-nav") === "clients";
       link.classList.toggle("active", active);
     });
   }
+
+  function updateOrderTotal(root) {
+    var total = 0;
+    root.querySelectorAll("[data-order-quantity]").forEach(function (input) {
+      total += (Number(input.value) || 0) * (Number(input.dataset.price) || 0);
+    });
+    var display = root.querySelector("[data-order-total]");
+    if (display) {
+      display.textContent = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 2 }).format(total) + " Ar";
+    }
+  }
+
+  updateOrderTotal(document);
+  document.addEventListener("input", function (event) {
+    if (event.target && event.target.matches("[data-order-quantity]")) {
+      updateOrderTotal(document);
+    }
+  });
 
   function loadPage(url, addHistory) {
     main.setAttribute("aria-busy", "true");
@@ -25,6 +52,7 @@
       main.classList.remove("is-loading");
       main.setAttribute("aria-busy", "false");
       setActive(url);
+      updateOrderTotal(main);
       if (addHistory) history.pushState({}, "", url.pathname + url.search);
       window.scrollTo(0, 0);
     }).catch(function () {

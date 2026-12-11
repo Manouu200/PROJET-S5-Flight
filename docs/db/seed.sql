@@ -15,6 +15,7 @@ INSERT OR IGNORE INTO PERMISSION (code, description) VALUES
     ('order.read_own', 'Consulter les commandes enregistrées par soi-même.'),
     ('order.update_own', 'Modifier et suivre les commandes enregistrées par soi-même.'),
     ('order.status.update', 'Mettre à jour le statut de livraison d’une commande.'),
+    ('order.cancel', 'Annuler une commande en tant que gestionnaire.'),
     ('order.payment.update', 'Mettre à jour le statut de paiement d’une commande.'),
     ('order.history.read_own', 'Consulter son historique personnel de commandes et d’actions.'),
     ('dashboard.read', 'Consulter le tableau de bord opérationnel.'),
@@ -30,6 +31,12 @@ INSERT OR IGNORE INTO PERMISSION (code, description) VALUES
     ('role.manage', 'Attribuer et modifier les rôles des utilisateurs.'),
     ('permission.manage', 'Consulter et modifier les permissions associées aux rôles.'),
     ('audit.read', 'Consulter le journal global des activités.');
+
+INSERT OR IGNORE INTO ORDER_STATUS (id_status, label, sort_order) VALUES
+    (1, 'draft', 0),
+    (2, 'validated', 1),
+    (3, 'delivered', 2),
+    (4, 'cancelled', 3);
 
 -- Employé : saisie et suivi de ses commandes, clients et tableau de bord opérationnel.
 INSERT OR IGNORE INTO ROLE_PERMISSION (id_role, id_permission)
@@ -49,7 +56,7 @@ WHERE r.name = 'gestionnaire'
                  'order.read_own', 'order.update_own', 'order.status.update',
                  'order.payment.update', 'order.history.read_own', 'dashboard.read',
                  'catalog.read', 'catalog.manage', 'order.read_all',
-                 'order.history.read_all', 'report.read', 'expense.manage', 'audit.read');
+                 'order.history.read_all', 'order.cancel', 'report.read', 'expense.manage', 'audit.read');
 
 -- Administrateur : gestion des accès et consultation du journal d’activité.
 INSERT OR IGNORE INTO ROLE_PERMISSION (id_role, id_permission)
