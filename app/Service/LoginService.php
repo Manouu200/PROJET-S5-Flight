@@ -38,9 +38,17 @@ class LoginService
         $utilisateur = $this->findByEmail($email);
         if (
             $utilisateur === null
-            || (int) $utilisateur->is_active !== 1
             || !password_verify($mdp, (string) $utilisateur->password_hash)
         ) {
+            return ['errors' => ['Email ou mot de passe incorrect.'], 'utilisateur' => null];
+        }
+        if ((string) $utilisateur->registration_status === 'pending') {
+            return ['errors' => ['Votre demande est en attente de validation par un administrateur.'], 'utilisateur' => null];
+        }
+        if ((string) $utilisateur->registration_status === 'rejected') {
+            return ['errors' => ["Votre demande d'inscription a été refusée."], 'utilisateur' => null];
+        }
+        if ((int) $utilisateur->is_active !== 1) {
             return ['errors' => ['Email ou mot de passe incorrect.'], 'utilisateur' => null];
         }
 

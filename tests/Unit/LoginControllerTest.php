@@ -136,9 +136,9 @@ class LoginControllerTest extends TestCase
         $app->set('flight.views.extension', '.php');
 
         $views = [
-            'employe' => ['role_label' => 'Employé', 'heading' => 'Tableau de bord'],
-            'gestionaire' => ['role_label' => 'Gestionnaire', 'heading' => 'Tableau de bord'],
-            'administrateur' => ['role_label' => 'Administrateur', 'heading' => 'Tableau de bord'],
+            'employe' => ['role_label' => 'Employé', 'heading' => 'Espace Employé'],
+            'gestionaire' => ['role_label' => 'Gestionnaire', 'heading' => 'Espace Gestionnaire'],
+            'administrateur' => ['role_label' => 'Administrateur', 'heading' => 'Espace Administrateur'],
         ];
 
         foreach ($views as $section => $info) {
@@ -151,6 +151,7 @@ class LoginControllerTest extends TestCase
             $pageHtml = (string) ob_get_clean();
 
             self::assertStringContainsString($info['heading'], $pageHtml);
+            self::assertStringContainsString('Test ' . $info['role_label'], $pageHtml);
 
             ob_start();
             $app->render($section . '/layout', [
@@ -190,9 +191,8 @@ class LoginControllerTest extends TestCase
         $this->assertStringContainsString('Bon retour<br />en cuisine.', $html);
         $this->assertStringContainsString('id="mdp"', $html);
         $this->assertStringContainsString('id="toggle-mdp"', $html);
-        $this->assertStringContainsString('data-email="employe@example.com"', $html);
-        $this->assertStringContainsString('data-email="gestionnaire@example.com"', $html);
-        $this->assertStringContainsString('data-email="admin@example.com"', $html);
+        $this->assertStringNotContainsString('data-email=', $html);
+        $this->assertStringContainsString('href="/inscription"', $html);
         $this->assertStringContainsString('Email ou mot de passe incorrect.', $html);
         $this->assertStringContainsString('<script nonce="nonce-xyz" src="/js/login.js"></script>', $html);
     }
@@ -261,7 +261,7 @@ class LoginControllerTest extends TestCase
     {
         $db = new SimplePdo('sqlite::memory:');
         $db->runQuery('CREATE TABLE ROLE (id_role INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL UNIQUE, description TEXT)');
-        $db->runQuery('CREATE TABLE USERS (id_user INTEGER PRIMARY KEY AUTOINCREMENT, full_name TEXT NOT NULL, email TEXT NOT NULL UNIQUE, password_hash TEXT NOT NULL, is_active INTEGER NOT NULL DEFAULT 1, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, id_role INTEGER NOT NULL, FOREIGN KEY (id_role) REFERENCES ROLE(id_role))');
+        $db->runQuery("CREATE TABLE USERS (id_user INTEGER PRIMARY KEY AUTOINCREMENT, full_name TEXT NOT NULL, email TEXT NOT NULL UNIQUE, password_hash TEXT NOT NULL, is_active INTEGER NOT NULL DEFAULT 1, registration_status TEXT NOT NULL DEFAULT 'accepted', created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, id_role INTEGER NOT NULL, FOREIGN KEY (id_role) REFERENCES ROLE(id_role))");
         $db->runQuery("INSERT INTO ROLE (id_role, name, description) VALUES (1, 'utilisateur', 'Employé'), (2, 'gestionnaire', 'Gestionnaire'), (3, 'administrateur', 'Administrateur')");
         return $db;
     }

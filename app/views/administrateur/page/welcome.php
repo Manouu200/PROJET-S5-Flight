@@ -1,47 +1,38 @@
 <?php
-/**
- * @var int $user_count
- * @var int $active_count
- * @var array<string, int> $role_counts
- * @var array<int, array<string, mixed>> $activities
- * @var string $base_url
- */
-$esc = static function ($value): string {
-    return htmlspecialchars((string) ($value ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-};
-$roleLabels = ['utilisateur' => 'Employés', 'gestionnaire' => 'Gestionnaires', 'administrateur' => 'Administrateurs'];
-$user_count = $user_count ?? 0;
-$active_count = $active_count ?? 0;
-$role_counts = $role_counts ?? [];
-$activities = $activities ?? [];
+declare(strict_types=1);
+/** @var string $role_label */
+/** @var string $base_url */
+/** @var string $user_name */
+/** @var list<string> $permissions */
+/** @var int $total_users */
+/** @var int $accepted_users */
+/** @var int $pending_users */
+$role_label = $role_label ?? 'Administrateur';
+$user_name = $user_name ?? $role_label;
+$permissions = $permissions ?? [];
 $base_url = $base_url ?? '/';
+$total_users = $total_users ?? 0;
+$accepted_users = $accepted_users ?? 0;
+$pending_users = $pending_users ?? 0;
 ?>
-<h1>Tableau de bord</h1>
-<section class="stats admin-stats">
-    <article class="stat"><div class="stat-value"><?= $user_count ?></div><div>Comptes</div></article>
-    <article class="stat orange"><div class="stat-value"><?= $active_count ?></div><div>Comptes actifs</div></article>
-    <?php foreach ($roleLabels as $role => $label): ?>
-        <article class="stat <?= $role === 'utilisateur' ? 'teal' : ($role === 'gestionnaire' ? 'salmon' : 'red') ?>">
-            <div class="stat-value"><?= (int) ($role_counts[$role] ?? 0) ?></div><div><?= $esc($label) ?></div>
-        </article>
-    <?php endforeach; ?>
-</section>
-<section class="card">
-    <div class="section-heading"><h2>Dernières activités</h2><a href="<?= $esc($base_url) ?>administrateur/journal" data-nav="audit">Tout voir</a></div>
-    <table class="table">
-        <thead><tr><th>Date</th><th>Auteur</th><th>Action</th></tr></thead>
-        <tbody>
-        <?php if ($activities === []): ?>
-            <tr><td colspan="3" class="empty">Aucune activité enregistrée.</td></tr>
-        <?php else: ?>
-            <?php foreach ($activities as $activity): ?>
-                <tr>
-                    <td><?= $esc($activity['created_at'] ?? '') ?></td>
-                    <td><?= $esc($activity['author'] ?? '') ?></td>
-                    <td><?= $esc($activity['details'] ?? $activity['action'] ?? '') ?></td>
-                </tr>
+<h1>Espace Administrateur</h1>
+<div class="stats">
+    <div class="stat"><span class="stat-value"><?= (int) $total_users ?></span><span class="stat-label">Comptes enregistrés</span></div>
+    <div class="stat"><span class="stat-value"><?= (int) $accepted_users ?></span><span class="stat-label">Comptes acceptés</span></div>
+    <div class="stat"><span class="stat-value"><?= (int) $pending_users ?></span><span class="stat-label">Inscriptions en attente</span></div>
+</div>
+<div class="card admin-shortcuts">
+    <p><span class="badge red"><?= htmlspecialchars($role_label, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></span></p>
+    <p>Bienvenue, <strong><?= htmlspecialchars($user_name, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></strong>, dans votre espace d’administration.</p>
+    <p>Consultez les demandes d’inscription, acceptez ou refusez-les, puis gérez les rôles des comptes acceptés.</p>
+    <p><a class="btn btn-red" href="<?= htmlspecialchars($base_url . 'administrateur/inscriptions', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">Voir les inscriptions</a>
+       <a class="btn btn-outline" href="<?= htmlspecialchars($base_url . 'administrateur/comptes', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">Comptes et rôles</a></p>
+    <?php if ($permissions !== []): ?>
+        <p class="field-label">Droits actifs</p>
+        <p>
+            <?php foreach ($permissions as $permission): ?>
+                <span class="badge red"><?= htmlspecialchars($permission, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></span>
             <?php endforeach; ?>
-        <?php endif; ?>
-        </tbody>
-    </table>
-</section>
+        </p>
+    <?php endif; ?>
+</div>

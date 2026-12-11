@@ -1,29 +1,29 @@
 <?php
-/** @var string $user_name */
+declare(strict_types=1);
 /** @var string $base_url */
-/** @var array<string, int> $summary */
-/** @var array<string, mixed>|null $next_order */
-$summary = $summary ?? [];
-$next_order = $next_order ?? null;
-$esc = static function ($value): string {
-    return htmlspecialchars((string) ($value ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-};
+/** @var string $role_label */
+/** @var string $user_name */
+/** @var list<string> $permissions */
+$base_url = $base_url ?? '/';
+$role_label = $role_label ?? 'Employé';
+$user_name = $user_name ?? $role_label;
+$permissions = $permissions ?? [];
+$canReadCustomers = $permissions === [] || in_array('customer.read', $permissions, true);
 ?>
-<h1>Tableau de bord</h1>
-<section class="stats employee-stats">
-    <article class="stat teal"><div class="stat-value"><?= (int) ($summary['received'] ?? 0) ?></div><div>Reçues aujourd'hui</div></article>
-    <article class="stat orange"><div class="stat-value"><?= (int) ($summary['preparing'] ?? 0) ?></div><div>En préparation</div></article>
-    <article class="stat salmon"><div class="stat-value"><?= (int) ($summary['delivering'] ?? 0) ?></div><div>En livraison</div></article>
-    <article class="stat"><div class="stat-value"><?= (int) ($summary['delivered'] ?? 0) ?></div><div>Livrées</div></article>
-    <article class="stat red"><div class="stat-value"><?= (int) ($summary['unpaid'] ?? 0) ?></div><div>Paiements en attente</div></article>
-</section>
-<section class="card next-action">
-    <h2>Prochaine action</h2>
-    <?php if ($next_order !== null): ?>
-        <p>Commande #<?= (int) ($next_order['id_order'] ?? 0) ?> de <?= $esc($next_order['customer_name'] ?? $next_order['phone'] ?? 'Client') ?> — <?= $esc($next_order['status_label'] ?? '') ?>.</p>
-        <a class="btn btn-green" href="<?= $esc($base_url) ?>employe/commandes" data-nav="orders">Voir mes commandes</a>
-    <?php else: ?>
-        <p>Aucune commande en cours.</p>
-        <a class="btn btn-red" href="<?= $esc($base_url) ?>employe/commandes/nouvelle" data-nav="new-order">Nouvelle commande</a>
+<h1>Espace Employé</h1>
+<div class="card">
+    <p><span class="badge"><?= htmlspecialchars($role_label, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></span></p>
+    <p>Bienvenue, <strong><?= htmlspecialchars($user_name, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></strong>, dans votre espace utilisateur.</p>
+    <p>Vous pouvez consulter et enregistrer les clients ainsi que suivre les commandes de la pizzeria.</p>
+    <?php if ($permissions !== []): ?>
+        <p class="field-label">Droits actifs</p>
+        <p>
+            <?php foreach ($permissions as $permission): ?>
+                <span class="badge"><?= htmlspecialchars($permission, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></span>
+            <?php endforeach; ?>
+        </p>
     <?php endif; ?>
-</section>
+    <?php if ($canReadCustomers): ?>
+        <p><a class="btn btn-green" href="<?= htmlspecialchars($base_url, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>employe/clients" data-nav="clients">Gérer les clients</a></p>
+    <?php endif; ?>
+</div>

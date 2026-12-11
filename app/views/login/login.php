@@ -202,8 +202,6 @@ $esc = static function ($value): string {
             </div>
           <?php endif; ?>
           <button class="btn" type="submit">Se connecter</button>
-          <div class="demo" id="d" aria-label="Comptes de démonstration">
-          </div>
           <p class="form-login-link">
             Pas encore de compte ?
             <a href="<?= $esc($base_url) ?>inscription">Créer un compte</a>

@@ -1,6 +1,8 @@
 (function () {
+    var email = document.getElementById("email");
     var mdp = document.getElementById("mdp");
     var toggle = document.getElementById("toggle-mdp");
+    var demo = document.getElementById("d");
 
     if (mdp && toggle) {
         var eyeOpen = toggle.querySelector(".eye-open");
@@ -21,4 +23,23 @@
         });
     }
 
+    if (demo && email) {
+        demo.addEventListener("click", function (event) {
+            var target = event.target;
+            if (!target || typeof target.closest !== "function") {
+                return;
+            }
+            var btn = target.closest("button[data-email]");
+            if (!btn) {
+                return;
+            }
+            var demoEmail = btn.getAttribute("data-email");
+            if (demoEmail) {
+                email.value = demoEmail;
+                if (mdp) {
+                    mdp.focus();
+                }
+            }
+        });
+    }
 })();
