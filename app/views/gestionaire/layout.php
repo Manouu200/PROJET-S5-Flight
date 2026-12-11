@@ -34,6 +34,7 @@ $csp_nonce = $csp_nonce ?? '';
             <!-- <a href="#">Nouvelle commande</a>
             <a href="#">Commandes</a>
             <a href="#">Historique personnel</a> -->
+            <a href="<?= htmlspecialchars($base_url, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?><?= htmlspecialchars($section, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>/menu" data-nav="menu" class="<?= $active_page === 'menu' ? 'active' : '' ?>">Gestion du menu</a>
             <a href="<?= htmlspecialchars($base_url, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?><?= htmlspecialchars($section, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>/clients" data-nav="clients" class="<?= $active_page === 'clients' ? 'active' : '' ?>">Clients</a>
         </nav>
         <div class="sidebar-footer">

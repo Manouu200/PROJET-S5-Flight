@@ -13,6 +13,7 @@ use App\Controller\CustomerController;
 use App\Controller\HomeController;
 use App\Controller\InscriptionController;
 use App\Controller\LoginController;
+use App\Controller\MenuController;
 use App\Middleware\PermissionMiddleware;
 use App\Middleware\RoleMiddleware;
 use App\Middleware\SecurityHeadersMiddleware;
@@ -33,7 +34,11 @@ $router->group('', function (Router $router) {
         $router->get('/administrateur/inscriptions', [AdminController::class, 'registrations']);
         $router->post('/administrateur/inscriptions/@id:[0-9]+/accepter', [AdminController::class, 'approveRegistration']);
         $router->post('/administrateur/inscriptions/@id:[0-9]+/refuser', [AdminController::class, 'rejectRegistration']);
-        $router->get('/gestionnaire', [CustomerController::class, 'redirectGestionnaire']);
+        $router->get('/gestionaire/menu', [MenuController::class, 'index']);
+        $router->get('/gestionaire/menu/produit/@id:[0-9]+', [MenuController::class, 'detail']);
+        $router->post('/gestionaire/menu/produit', [MenuController::class, 'storeProduct']);
+        $router->post('/gestionaire/menu/produit/@id:[0-9]+', [MenuController::class, 'updateProduct']);
+        $router->post('/gestionaire/menu/produit/@id:[0-9]+/supprimer', [MenuController::class, 'deleteProduct']);
         foreach (['employe', 'gestionaire'] as $section) {
             $router->get('/' . $section, [CustomerController::class, 'dashboard']);
             $router->get('/' . $section . '/clients', [CustomerController::class, 'clients']);

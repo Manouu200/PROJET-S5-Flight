@@ -104,3 +104,28 @@ WHERE NOT EXISTS (SELECT 1 FROM CUSTOMER WHERE phone = '0340000005');
 INSERT INTO CUSTOMER (full_name, phone, address)
 SELECT 'Ramanantsoa Tiana', '0340000006', 'Ankorondrano, Antananarivo'
 WHERE NOT EXISTS (SELECT 1 FROM CUSTOMER WHERE phone = '0340000006');
+
+
+-- Catégories et pizzas de démonstration pour la gestion du menu.
+INSERT OR IGNORE INTO CATEGORY (name, description) VALUES
+    ('Classiques', 'Les recettes traditionnelles'),
+    ('Gourmandes', 'Les pizzas généreuses'),
+    ('Végétariennes', 'Les recettes sans viande');
+
+INSERT INTO PRODUCT (name, description, price, image, is_available, id_category)
+SELECT 'Margherita', 'Tomate San Marzano, mozzarella fior di latte et basilic frais.', 18000,
+       'img/Margherita.jpeg', 1, id_category
+FROM CATEGORY WHERE name = 'Classiques'
+AND NOT EXISTS (SELECT 1 FROM PRODUCT WHERE name = 'Margherita');
+
+INSERT INTO PRODUCT (name, description, price, image, is_available, id_category)
+SELECT 'Regina', 'Jambon blanc, champignons, mozzarella et origan.', 22000,
+       'img/Regina.jpeg', 1, id_category
+FROM CATEGORY WHERE name = 'Classiques'
+AND NOT EXISTS (SELECT 1 FROM PRODUCT WHERE name = 'Regina');
+
+INSERT INTO PRODUCT (name, description, price, image, is_available, id_category)
+SELECT 'Diavola', 'Salami piquant, piment, mozzarella et huile pimentée.', 26000,
+       'img/Diavola.jpeg', 1, id_category
+FROM CATEGORY WHERE name = 'Gourmandes'
+AND NOT EXISTS (SELECT 1 FROM PRODUCT WHERE name = 'Diavola');
