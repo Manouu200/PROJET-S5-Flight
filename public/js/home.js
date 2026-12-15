@@ -1,6 +1,7 @@
 (function () {
   var filters = document.querySelectorAll("[data-category]");
   var pizzas = document.querySelectorAll("[data-pizza-category]");
+  var dialog = document.getElementById("product-dialog");
 
   filters.forEach(function (filter) {
     filter.addEventListener("click", function () {
@@ -13,6 +14,29 @@
       });
     });
   });
+
+  document.querySelectorAll("[data-product-detail]").forEach(function (pizza) {
+    pizza.addEventListener("click", function () {
+      if (!dialog) return;
+
+      dialog.querySelector("[data-dialog-image]").src = pizza.dataset.image || "";
+      dialog.querySelector("[data-dialog-image]").alt = "Pizza " + (pizza.dataset.name || "");
+      dialog.querySelector("[data-dialog-category]").textContent = pizza.dataset.categoryName || "";
+      dialog.querySelector("[data-dialog-name]").textContent = pizza.dataset.name || "";
+      dialog.querySelector("[data-dialog-price]").textContent = new Intl.NumberFormat("fr-FR").format(Number(pizza.dataset.price || 0)) + " Ar";
+      dialog.querySelector("[data-dialog-description]").textContent = pizza.dataset.description || "";
+      dialog.showModal();
+    });
+  });
+
+  if (dialog) {
+    dialog.querySelector("[data-dialog-close]").addEventListener("click", function () {
+      dialog.close();
+    });
+    dialog.addEventListener("click", function (event) {
+      if (event.target === dialog) dialog.close();
+    });
+  }
 
   document.querySelectorAll(".plate img, .card img").forEach(function (image) {
     image.addEventListener("error", function () {
