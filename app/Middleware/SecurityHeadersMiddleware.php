@@ -40,7 +40,7 @@ class SecurityHeadersMiddleware
             . "script-src 'self' 'nonce-{$nonce}' 'strict-dynamic'; "
             . "style-src {$styleSrc}; "
             . "font-src 'self' https://fonts.gstatic.com; "
-            . "img-src 'self' data:;";
+            . "img-src 'self' data: https://images.unsplash.com;";
 
         $response = $this->app->response();
         $response->header('X-Frame-Options', 'SAMEORIGIN');

@@ -7,17 +7,11 @@
 /** @var int $page */
 /** @var int $page_count */
 /** @var string $csrf_token */
-/** @var list<string>|null $permissions */
-$canCreate = !isset($permissions) || in_array('customer.create', $permissions, true);
-$canUpdate = !isset($permissions) || in_array('customer.update', $permissions, true);
-$canDelete = !isset($permissions) || in_array('customer.delete', $permissions, true);
 ?>
 <h1>Clients</h1>
 <div class="toolbar">
     <span class="count"><?= $total_clients ?> client(s)</span>
-    <?php if ($canCreate): ?>
-        <a class="btn btn-red" href="<?= htmlspecialchars($base_url, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?><?= htmlspecialchars($section, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>/clients/nouveau" data-nav="page">Nouveau client</a>
-    <?php endif; ?>
+    <a class="btn btn-red" href="<?= htmlspecialchars($base_url, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?><?= htmlspecialchars($section, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>/clients/nouveau" data-nav="page">Nouveau client</a>
 </div>
 <section class="card">
     <table class="table">
@@ -35,10 +29,7 @@ $canDelete = !isset($permissions) || in_array('customer.delete', $permissions, t
                     <td><?= (int) ($purchase_counts[$id] ?? 0) ?></td>
                     <td class="actions">
                         <a class="btn btn-red" href="<?= htmlspecialchars($base_url, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?><?= htmlspecialchars($section, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>/clients/<?= $id ?>" data-nav="page">Détail</a>
-                        <?php if ($canUpdate): ?>
-                            <a class="btn btn-green" href="<?= htmlspecialchars($base_url, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?><?= htmlspecialchars($section, ENT_SUBSTITUTE | ENT_QUOTES, 'UTF-8') ?>/clients/<?= $id ?>/modifier" data-nav="page">Modifier</a>
-                        <?php endif; ?>
-                        <?php if ($canDelete): ?>
+                        <a class="btn btn-green" href="<?= htmlspecialchars($base_url, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?><?= htmlspecialchars($section, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>/clients/<?= $id ?>/modifier" data-nav="page">Modifier</a>
                         <details class="delete-confirm">
                             <summary class="btn btn-outline">Supprimer</summary>
                             <div class="delete-confirm-overlay">
@@ -54,7 +45,6 @@ $canDelete = !isset($permissions) || in_array('customer.delete', $permissions, t
                                 </section>
                             </div>
                         </details>
-                        <?php endif; ?>
                     </td>
                 </tr>
             <?php endforeach; ?>
