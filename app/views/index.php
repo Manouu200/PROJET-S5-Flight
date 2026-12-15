@@ -1,18 +1,17 @@
 <?php
-/** @var bool $connected */
+/** @var string $base_url */
+/** @var string $csp_nonce */
+/** @var list<array<string, mixed>> $categories */
+/** @var list<array{name: string, category: string, price: float, description: string, image_url: string}> $pizzas */
 $escape = static function ($value): string {
     return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 };
+$base_url = $base_url ?? '/';
+$csp_nonce = $csp_nonce ?? '';
+$categories = $categories ?? [];
+$pizzas = $pizzas ?? [];
 $phone = '034 00 000 00';
 $tel = 'tel:' . preg_replace('/\s+/', '', $phone);
-$pizzas = [
-    ['Margherita', 'Classiques', 18000, 'Tomate San Marzano, mozzarella fior di latte, basilic frais.', '1574071318508-1cdbab80d002'],
-    ['Regina', 'Classiques', 22000, 'Jambon blanc, champignons, mozzarella, origan.', '1513104890138-7c749659a591'],
-    ['Diavola', 'Gourmandes', 26000, 'Salami piquant, piment, mozzarella, huile pimentée.', '1565299624946-b28f40a0ae38'],
-    ['Quattro Formaggi', 'Gourmandes', 28000, 'Mozzarella, gorgonzola, parmesan, chèvre.', '1604382354936-07c5d9983bd3'],
-    ['Ortolana', 'Végétariennes', 24000, 'Courgette, poivron, aubergine grillés, tomate.', '1593560708920-61dd98c46a4e'],
-    ['Funghi', 'Végétariennes', 23000, 'Champignons sautés, ail, persil, mozzarella.', '1594007654729-407eedc4be65'],
-];
 ?>
 <!doctype html>
 <html lang="fr">
@@ -24,7 +23,7 @@ $pizzas = [
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;700&family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,800;1,9..144,600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/css/home.css">
+    <link rel="stylesheet" href="<?= $escape($base_url) ?>css/home.css?v=2">
 </head>
 <body>
 <header class="awning">
@@ -41,7 +40,7 @@ $pizzas = [
             <div class="cta"><a class="btn" href="<?= $escape($tel) ?>">Appeler pour commander</a><a class="btn ghost" href="#menu">Voir le menu</a></div>
         </div>
         <div class="plate" aria-label="Pizza Margherita">
-            <img class="pz" src="https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&amp;fit=crop&amp;w=700&amp;q=70" alt="Pizza Margherita">
+            <img class="pz" src="<?= $escape($base_url) ?>img/Margherita.jpeg" alt="Pizza Margherita">
             <svg class="ring" viewBox="0 0 200 200" aria-hidden="true"><defs><path id="circle-text" d="M100,100 m-88,0 a88,88 0 1,1 176,0 a88,88 0 1,1 -176,0"></path></defs><text><textPath href="#circle-text">PIZZETA · VERA PIZZA · FATTA A MANO · PIZZETA · VERA PIZZA · FATTA A MANO ·</textPath></text></svg>
             <div class="sticker">Livré<br>en 45 min</div>
         </div>
@@ -50,17 +49,23 @@ $pizzas = [
         <h2>Le menu du jour</h2>
         <div class="chips" role="group" aria-label="Filtrer les pizzas">
             <button class="chip on" type="button" data-category="Toutes">Toutes</button>
-            <button class="chip" type="button" data-category="Classiques">Classiques</button>
-            <button class="chip" type="button" data-category="Gourmandes">Gourmandes</button>
-            <button class="chip" type="button" data-category="Végétariennes">Végétariennes</button>
+            <?php foreach ($categories as $category): ?>
+                <button class="chip" type="button" data-category="<?= $escape($category['name'] ?? '') ?>"><?= $escape($category['name'] ?? '') ?></button>
+            <?php endforeach; ?>
         </div>
         <div class="grid">
             <?php foreach ($pizzas as $pizza): ?>
-                <article class="card" data-pizza-category="<?= $escape($pizza[1]) ?>">
-                    <img src="https://images.unsplash.com/photo-<?= $escape($pizza[4]) ?>?auto=format&amp;fit=crop&amp;w=700&amp;q=70" alt="Pizza <?= $escape($pizza[0]) ?>" loading="lazy">
-                    <span class="price"><?= number_format($pizza[2], 0, ',', ' ') ?> Ar</span>
-                    <span class="cat"><?= $escape($pizza[1]) ?></span><h3><?= $escape($pizza[0]) ?></h3><p><?= $escape($pizza[3]) ?></p>
-                </article>
+                <button class="card" type="button" data-product-detail
+                        data-pizza-category="<?= $escape($pizza['category']) ?>"
+                        data-name="<?= $escape($pizza['name']) ?>"
+                        data-category-name="<?= $escape($pizza['category']) ?>"
+                        data-price="<?= $escape($pizza['price']) ?>"
+                        data-description="<?= $escape($pizza['description']) ?>"
+                        data-image="<?= $escape($pizza['image_url']) ?>">
+                    <img src="<?= $escape($pizza['image_url']) ?>" alt="Pizza <?= $escape($pizza['name']) ?>" loading="lazy">
+                    <span class="price"><?= number_format($pizza['price'], 0, ',', ' ') ?> Ar</span>
+                    <span class="cat"><?= $escape($pizza['category']) ?></span><h3><?= $escape($pizza['name']) ?></h3><p><?= $escape($pizza['description']) ?></p>
+                </button>
             <?php endforeach; ?>
         </div>
     </div></section>
@@ -74,7 +79,17 @@ $pizzas = [
     </div></section>
     <section class="visit"><div class="wrap"><div><h2>Une envie de pizza ?</h2><p>Ouvert 11h – 22h, 7j/7</p><p>Lot 00 Analakely, Antananarivo</p></div><a class="big" href="<?= $escape($tel) ?>"><?= $escape($phone) ?></a></div></section>
 </main>
-<footer>© Pizzeta · <a href="/login">Espace équipe</a></footer>
-<script src="/js/home.js" defer></script>
+<footer>© Pizzeta · <a href="<?= $escape($base_url) ?>login">Espace équipe</a></footer>
+<dialog class="product-dialog" id="product-dialog" aria-labelledby="dialog-product-name">
+    <img data-dialog-image src="" alt="">
+    <div>
+        <span class="cat" data-dialog-category></span>
+        <h3 id="dialog-product-name"><span data-dialog-name></span> — <span data-dialog-price></span></h3>
+        <p data-dialog-description></p>
+        <a class="btn" href="<?= $escape($tel) ?>">Commander au <?= $escape($phone) ?></a>
+        <button class="btn ghost" type="button" data-dialog-close>Fermer</button>
+    </div>
+</dialog>
+<script<?php if ($csp_nonce !== ''): ?> nonce="<?= $escape($csp_nonce) ?>"<?php endif; ?> src="<?= $escape($base_url) ?>js/home.js?v=2" defer></script>
 </body>
 </html>
