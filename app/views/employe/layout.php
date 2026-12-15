@@ -34,7 +34,6 @@ $csp_nonce = $csp_nonce ?? '';
             <?php if ($section === 'employe'): ?>
                 <a href="<?= htmlspecialchars($base_url, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>employe/commandes/nouvelle" data-nav="new-order" class="<?= $active_page === 'new-order' ? 'active' : '' ?>">Nouvelle commande</a>
                 <a href="<?= htmlspecialchars($base_url, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>employe/commandes" data-nav="orders" class="<?= $active_page === 'orders' ? 'active' : '' ?>">Commandes</a>
-                <a href="<?= htmlspecialchars($base_url, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>employe/historique" data-nav="history" class="<?= $active_page === 'history' ? 'active' : '' ?>">Historique personnel</a>
             <?php endif; ?>
             <a href="<?= htmlspecialchars($base_url, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?><?= htmlspecialchars($section, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>/clients" data-nav="clients" class="<?= $active_page === 'clients' ? 'active' : '' ?>">Clients</a>
         </nav>
